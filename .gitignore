@@ -1,0 +1,13 @@
+.DS_Store
+.baoyu-skills/
+.wechat-creator/
+.wechat-publish/
+post-to-wechat/
+anthropic-context-images/
+scripts/configure-wechat-credentials.mjs
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key

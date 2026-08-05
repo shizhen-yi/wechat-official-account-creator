@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "thesis": "孩子不需要每一分钟都有意义，父母也不必把所有时间安排满。",
+  "audience": "容易因为时间安排而焦虑的普通父母",
+  "mustKeepVerbatim": [
+    "孩子不需要每一分钟都有意义"
+  ],
+  "viewpointKeywords": [
+    "不需要成为课程",
+    "不会被催促"
+  ],
+  "forbiddenClaims": [
+    "所有父母都应该放养孩子"
+  ],
+  "privacyExclusions": [
+    "孩子正脸",
+    "具体公园位置"
+  ],
+  "voiceStyle": "natural-story",
+  "layoutStyle": "warm"
+}
