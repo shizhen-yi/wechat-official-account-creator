@@ -1,10 +1,12 @@
 # 公众号 Creator
 
-[English](README.en.md) · **离线审稿工具** · [浏览器入口](index.html) · [原版静态演示](preview.html)
+**[打开可编辑样稿 →](https://shizhen-yi.github.io/shizhen-yi/creator/)**　·　[下载离线 ZIP](https://github.com/shizhen-yi/wechat-official-account-creator/archive/refs/heads/main.zip)　·　[English](README.en.md)
 
-**把一句不能改的原话留下来。** 在本机打开文字或 Markdown，核对原话、必留细节、禁写结论和配图。边修订边看手机稿，最后导出一份能单独阅读的 HTML。
+**改稿时，哪句话一个字也不能动？** 在虚构样稿《等一块石头过河》里，把“我想等他的石头过完河。”中的“他的”删掉，再点 **导出**。工具会指出缺失的原话。按原样恢复，再试一次。
 
-[下载项目 ZIP](https://github.com/shizhen-yi/wechat-official-account-creator/archive/refs/heads/main.zip)，解压后双击 **`index.html`**。也可以只带走这一个文件。无需安装、账号、模型或网络。GitHub 文件页只显示源码，请先下载再打开。
+你可以逐字核对指定原话、检查配图、预览手机稿，最后导出独立 HTML。它只匹配写下的要求，事实和语境仍由你判断。无需登录，不连接微信或 AI 服务。
+
+**处理私人稿件**　请下载后解压，双击 `index.html`。这一个文件就能离线使用。[查看源码](index.html) · [静态演示](preview.html)
 
 ![桌面编辑器，左边写作与核对，右边为实时排版](docs/studio.png)
 
