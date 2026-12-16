@@ -1,8 +1,8 @@
 # WeChat Official Account Creator
 
-**[Try the editable sample](https://shizhen-yi.github.io/shizhen-yi/creator/)** · [简体中文](README.md) · [Editor source](index.html) · [Static walkthrough](preview.html)
+**[Watch the 16-second bilingual walkthrough](https://shizhen-yi.github.io/shizhen-yi/creator/demo.mp4)** · [Try the editable sample](https://shizhen-yi.github.io/shizhen-yi/creator/) · [简体中文](README.md) · [Editor source](index.html) · [Static walkthrough](preview.html)
 
-In the fictional sample, delete “他的” from the marked quote and select 导出 (Export). Restore the original words to continue. No login is needed.
+“I want to wait for **his** stone to cross the river.” In the fictional Chinese sample, delete 他的 (“his”) from this quote and select 导出 (Export). Restore the original words to continue. No login is needed.
 
 **Keep the sentence that matters.** Review a local draft against the author's exact words, required details, and unwanted claims. Edit with a live phone preview, then export a standalone HTML article.
 
