@@ -130,6 +130,48 @@ export function audit(d){
   return {parts,issues,warnings,matches,counts,refs,used,ok:!issues.length};
 }
 
+// Find a single, exact place where a required phrase appears to have had a
+// contiguous span removed. Never guess when the same evidence has two homes.
+export function insertionCandidates(body,term){
+  if(typeof body!=="string"||typeof term!=="string"||body.length>MAX_TEXT||
+     term.length<5||term.length>240||/[\r\n]/.test(term))return [];
+  // Work in UTF-16 offsets to match setRangeText. Avoid slicing an emoji,
+  // a combining sequence or other multi-code-point graphemes.
+  if(!globalThis.Intl?.Segmenter)return [];
+  const segmenter=new Intl.Segmenter(undefined,{granularity:"grapheme"});
+  const boundaries=s=>new Set([...segmenter.segment(s)].map(part=>part.index).concat(s.length));
+  const cuts=boundaries(term);
+  const edge=Math.max(2,Math.min(8,Math.floor(term.length/3)));
+  const left=term.slice(0,edge),right=term.slice(-edge);
+  let only=null,budget=256;
+  for(const block of blocks(body)){
+    if(block.type==="h"||block.type==="image")continue;
+    if(block.text.includes(term))return [];
+    // Exclude Markdown destinations, including invisible link text.
+    const text=block.raw;
+    if(text.includes("]("))continue;
+    for(let start=text.indexOf(left);start!==-1;start=text.indexOf(left,start+1)){
+      if(--budget<0)return [];
+      const first=start+edge,limit=Math.min(text.length,start+term.length-1);
+      const window=text.slice(first,limit);
+      for(let tail=window.indexOf(right);tail!==-1;tail=window.indexOf(right,tail+1)){
+        if(--budget<0)return [];
+        const before=text.slice(start,first+tail+edge);
+        const gap=term.length-before.length;
+        for(let i=edge;i<=edge+tail;i++){
+          if(!cuts.has(i)||!cuts.has(i+gap))continue;
+          if(term.slice(0,i)+term.slice(i+gap)!==before)continue;
+          if(only)return [];
+          const pos=start+i;
+          if(!boundaries(text).has(pos))return [];
+          only={at:block.start+pos,text:term.slice(i,i+gap),before,term};
+        }
+      }
+    }
+  }
+  return only?[only]:[];
+}
+
 export function article(d,analysis,reviewMode=false){
   const pic=(key,alt)=>{
     const item=d.images.find(i=>i.key===key);

@@ -102,7 +102,7 @@ function paint(){
   const issue=(x,index)=>{
     const missing=x.code==="MISSING_IMAGE";
     const edit=x.code==="MISSING_TERM";
-    const put=edit?btn("补到正文",`data-append="${index}"`):missing?btn("补图",`data-fix="${index}"`):"";
+    const put=edit&&x.field==="quote"?btn("核对原位恢复",`data-append="${index}"`):edit?btn("将细节补到文末",`data-detail="${index}"`):missing?btn("补图",`data-fix="${index}"`):"";
     return `<div class="cell ${x.code==="PRIVATE"||x.code==="TEXT_ONLY"?"warn":"err"}">${icon("warning")}<span class="grow">${esc(x.message)}</span>${put}${btn(x.field==="cover"?"改封面":edit?"改要求":"定位",`data-go="${index}"`)}</div>`;
   };
   const matches=a.matches.map((m,i)=>btn(esc(m.term.length>32?m.term.slice(0,32)+"…":m.term)+' ↗',`data-match="${i}"`,"goto"));
@@ -151,13 +151,38 @@ $("results").onclick=e=>{
   if(b.id==="addRules")tab("rules");
   if(go!=null)locate(problems[go]);
   if(match!=null)jump(analysis.matches[match].index);
-  if(append!=null){
-    const term=problems[append].rule;
-    replaceRange((doc.body.trim()?"\n\n":"")+term,doc.body.length,doc.body.length);
-    toast("已补到文末，请根据上下文调整");
+  if(append!=null) repairQuote(problems[append]);
+  const detail=problems[b.dataset.detail];
+  if(detail?.field==="details"&&detail.rule){
+    const end=doc.body.length;
+    replaceRange((doc.body.trim()?"\n\n":"")+detail.rule,end,end);
+    toast("已将细节补到文末，请核对上下文");
   }
   if(fix!=null)pick("repair",problems[fix].at.key);
 };
+function repairQuote(problem){
+  const term=problem?.rule;
+  const candidate=insertionCandidates(doc.body,term||"");
+  if(candidate.length!==1){
+    toast("无法安全定位原句，请手动核对，未做修改。",true);
+    locate(problem);return;
+  }
+  const c=candidate[0],before=doc.body,after=before.slice(0,c.at)+c.text+before.slice(c.at);
+  const repairVersion=version;
+  const preview=`<p>检测到原话中间有一段连续文字缺失。请确认插入位置和内容：</p><div class="repair-diff"><p><b>当前：</b>${esc(before.slice(Math.max(0,c.at-18),c.at)+"［缺口］"+before.slice(c.at,c.at+22))}</p><p><b>恢复：</b>${esc(after.slice(Math.max(0,c.at-18),c.at))}<mark>${esc(c.text)}</mark>${esc(after.slice(c.at+c.text.length,c.at+c.text.length+22))}</p></div><p class="note">只会在这一处插入精确原文，不会追加到文末。</p><div class="row"><button class="outlined" id="cancelRepair">暂不恢复</button><button class="primary" id="applyRepair">确认原位恢复</button></div>`;
+  dialog("核对原位恢复",preview);
+  $("cancelRepair").onclick=closeModal;
+  $("applyRepair").onclick=()=>{
+    if(version!==repairVersion){closeModal();toast("正文已有变化，请重新检查。",true);return;}
+    closeModal();replaceRange(c.text,c.at,c.at);
+    const appliedVersion=version;
+    dialog("已原位恢复",`<p>已插入 <mark>${esc(c.text)}</mark>，请继续检查手机预览和审稿结果。</p><p class="note">如这不是你要的版本，可在未继续编辑前撤销本次恢复。</p><button class="outlined" id="undoRepair">撤销本次恢复</button>`);
+    $("undoRepair").onclick=()=>{
+      if(version!==appliedVersion){toast("正文已有后续修改，未自动覆盖。",true);return;}
+      replaceRange("",c.at,c.at+c.text.length);closeModal();toast("已撤销原位恢复");
+    };
+  };
+}
 function replaceRange(text,from,to){
   const body=$("body");
   tab("write");

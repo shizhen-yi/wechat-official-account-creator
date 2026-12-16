@@ -4,7 +4,7 @@ import {createHash} from "node:crypto";
 import {readFixed,loadExample} from "../scripts/files.mjs";
 import {studio} from "../scripts/studio.mjs";
 import {raster} from "../studio/media.mjs";
-import {empty,importText,imageKey,audit,article,plainText,finished} from "../studio/core.mjs";
+import {empty,importText,imageKey,audit,article,plainText,finished,insertionCandidates} from "../studio/core.mjs";
 import {packaged} from "../scripts/allowed.mjs";
 
 const doc=()=>({...empty(),title:"木船",body:"## 小河\n\n**没有催促**，我在看他造船。\n\n> 他又试了一次。"});
@@ -33,6 +33,32 @@ test("verbatim text survives bold markup, headings and captions cannot replace i
   d.body="## 没有催促，我在看他造船。\n别的文字\n![没有催促，我在看他造船。](a.png)";
   assert.equal(audit(d).issues[0].code,"MISSING_TERM");
   assert.throws(()=>finished(d,true));
+});
+test("finds one exact in-place gap and refuses ambiguous repairs",()=>{
+  const term="我想等他的石头过完河。";
+  const body="前文\n\n我想等石头过完河。\n\n后文";
+  assert.deepEqual(insertionCandidates(body,term).map(x=>[x.at,x.text]),[[7,"他的"]]);
+  assert.deepEqual(insertionCandidates(body+"\n\n我想等石头过完河。",term),[]);
+  assert.deepEqual(insertionCandidates("短文",term),[]);
+  assert.deepEqual(insertionCandidates("我想等石头过完河。\n后文",term).map(x=>x.text),["他的"]);
+  assert.deepEqual(insertionCandidates("我想等石头过\n完河。","我想等他的石头过完河。"),[]);
+  assert.deepEqual(insertionCandidates("x", "a".repeat(241)),[]);
+  const middleGap=insertionCandidates("甲乙丙己庚辛", "甲乙丙丁戊己庚辛");
+  assert.deepEqual(middleGap.map(x=>[x.at,x.text]),[[3,"丁戊"]]);
+});
+test("repair stays inside plain prose and respects graphemes and selection offsets",()=>{
+  const q="我想等他的石头过完河。",gap="我想等石头过完河。";
+  for(const text of ["## "+gap,"!["+gap+"](a.png)","[看这里]("+gap+")","我想等他石头过河。","我想等她的石头过完河。"]){
+    assert.deepEqual(insertionCandidates(text,q),[]);
+  }
+  assert.deepEqual(insertionCandidates("abcdef","abc\u0301def"),[]);
+  assert.deepEqual(insertionCandidates("甲乙哈哈丙丁","甲乙哈哈哈丙丁"),[]);
+  const quote="abcdefghijklmnop";
+  for(let i=5;i<11;i++){
+    const draft="图注\n> "+quote.slice(0,i)+quote.slice(i+1)+"\n后记";
+    const [hit]=insertionCandidates(draft,quote);
+    assert.equal(draft.slice(0,hit.at)+hit.text+draft.slice(hit.at),"图注\n> "+quote+"\n后记");
+  }
 });
 test("ban covers titles, author, paragraph joins, bold text and captions",()=>{
   for(const part of [{title:"不 行"},{author:"不行"},{body:"不\n行"},{body:"**不**行"},{body:"回答\n![不行](a.png)"}]){

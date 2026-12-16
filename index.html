@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FwlboxjikWJRssCg9lIcgjl12nHFOxqlha6eyDfdxOg='; style-src 'sha256-HZT9ocZ+my74bUnrRnzB8pVw8e3DIuQa1836tz1v2aY='; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y5dm6p9O6oDOJpkuR8NbdFyMWjXKtsRgkyy9vWj0khk='; style-src 'sha256-Ug3dFVTxSFmdczfD7Ez2z/+OEoxL4HFdiosQhJ5cICg='; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>公众号 Creator · 离线审稿</title>
@@ -96,6 +96,9 @@ main{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(468px,1fr);gap:2
 h2{font-size:17px;line-height:1.5;font-weight:660}
 .note,small{color:var(--dim);font-size:13px;line-height:1.7;font-weight:400}
 .note{margin:6px 0 12px}
+.repair-diff{padding:10px 12px;border:1px solid #d6dfd8;background:#fbfcfa;border-radius:9px;line-height:1.7;overflow-wrap:anywhere}
+.repair-diff p{margin:4px 0}
+.repair-diff mark{background:#f7d89f;color:inherit;padding:1px 3px;border-radius:3px}
 #rules label,.field{display:block;margin:12px 0 6px;font-size:14px;font-weight:600}
 small{margin-left:8px;font-size:12px}
 #rules textarea,.box{border:1px solid #d6dfd8;background:#fbfcfa;border-radius:9px;padding:10px 12px;font-size:15px;line-height:1.6;min-height:76px}
@@ -463,6 +466,48 @@ function audit(d){
   return {parts,issues,warnings,matches,counts,refs,used,ok:!issues.length};
 }
 
+// Find a single, exact place where a required phrase appears to have had a
+// contiguous span removed. Never guess when the same evidence has two homes.
+function insertionCandidates(body,term){
+  if(typeof body!=="string"||typeof term!=="string"||body.length>MAX_TEXT||
+     term.length<5||term.length>240||/[\r\n]/.test(term))return [];
+  // Work in UTF-16 offsets to match setRangeText. Avoid slicing an emoji,
+  // a combining sequence or other multi-code-point graphemes.
+  if(!globalThis.Intl?.Segmenter)return [];
+  const segmenter=new Intl.Segmenter(undefined,{granularity:"grapheme"});
+  const boundaries=s=>new Set([...segmenter.segment(s)].map(part=>part.index).concat(s.length));
+  const cuts=boundaries(term);
+  const edge=Math.max(2,Math.min(8,Math.floor(term.length/3)));
+  const left=term.slice(0,edge),right=term.slice(-edge);
+  let only=null,budget=256;
+  for(const block of blocks(body)){
+    if(block.type==="h"||block.type==="image")continue;
+    if(block.text.includes(term))return [];
+    // Exclude Markdown destinations, including invisible link text.
+    const text=block.raw;
+    if(text.includes("]("))continue;
+    for(let start=text.indexOf(left);start!==-1;start=text.indexOf(left,start+1)){
+      if(--budget<0)return [];
+      const first=start+edge,limit=Math.min(text.length,start+term.length-1);
+      const window=text.slice(first,limit);
+      for(let tail=window.indexOf(right);tail!==-1;tail=window.indexOf(right,tail+1)){
+        if(--budget<0)return [];
+        const before=text.slice(start,first+tail+edge);
+        const gap=term.length-before.length;
+        for(let i=edge;i<=edge+tail;i++){
+          if(!cuts.has(i)||!cuts.has(i+gap))continue;
+          if(term.slice(0,i)+term.slice(i+gap)!==before)continue;
+          if(only)return [];
+          const pos=start+i;
+          if(!boundaries(text).has(pos))return [];
+          only={at:block.start+pos,text:term.slice(i,i+gap),before,term};
+        }
+      }
+    }
+  }
+  return only?[only]:[];
+}
+
 function article(d,analysis,reviewMode=false){
   const pic=(key,alt)=>{
     const item=d.images.find(i=>i.key===key);
@@ -686,7 +731,7 @@ function paint(){
   const issue=(x,index)=>{
     const missing=x.code==="MISSING_IMAGE";
     const edit=x.code==="MISSING_TERM";
-    const put=edit?btn("补到正文",`data-append="${index}"`):missing?btn("补图",`data-fix="${index}"`):"";
+    const put=edit&&x.field==="quote"?btn("核对原位恢复",`data-append="${index}"`):edit?btn("将细节补到文末",`data-detail="${index}"`):missing?btn("补图",`data-fix="${index}"`):"";
     return `<div class="cell ${x.code==="PRIVATE"||x.code==="TEXT_ONLY"?"warn":"err"}">${icon("warning")}<span class="grow">${esc(x.message)}</span>${put}${btn(x.field==="cover"?"改封面":edit?"改要求":"定位",`data-go="${index}"`)}</div>`;
   };
   const matches=a.matches.map((m,i)=>btn(esc(m.term.length>32?m.term.slice(0,32)+"…":m.term)+' ↗',`data-match="${i}"`,"goto"));
@@ -735,13 +780,38 @@ $("results").onclick=e=>{
   if(b.id==="addRules")tab("rules");
   if(go!=null)locate(problems[go]);
   if(match!=null)jump(analysis.matches[match].index);
-  if(append!=null){
-    const term=problems[append].rule;
-    replaceRange((doc.body.trim()?"\n\n":"")+term,doc.body.length,doc.body.length);
-    toast("已补到文末，请根据上下文调整");
+  if(append!=null) repairQuote(problems[append]);
+  const detail=problems[b.dataset.detail];
+  if(detail?.field==="details"&&detail.rule){
+    const end=doc.body.length;
+    replaceRange((doc.body.trim()?"\n\n":"")+detail.rule,end,end);
+    toast("已将细节补到文末，请核对上下文");
   }
   if(fix!=null)pick("repair",problems[fix].at.key);
 };
+function repairQuote(problem){
+  const term=problem?.rule;
+  const candidate=insertionCandidates(doc.body,term||"");
+  if(candidate.length!==1){
+    toast("无法安全定位原句，请手动核对，未做修改。",true);
+    locate(problem);return;
+  }
+  const c=candidate[0],before=doc.body,after=before.slice(0,c.at)+c.text+before.slice(c.at);
+  const repairVersion=version;
+  const preview=`<p>检测到原话中间有一段连续文字缺失。请确认插入位置和内容：</p><div class="repair-diff"><p><b>当前：</b>${esc(before.slice(Math.max(0,c.at-18),c.at)+"［缺口］"+before.slice(c.at,c.at+22))}</p><p><b>恢复：</b>${esc(after.slice(Math.max(0,c.at-18),c.at))}<mark>${esc(c.text)}</mark>${esc(after.slice(c.at+c.text.length,c.at+c.text.length+22))}</p></div><p class="note">只会在这一处插入精确原文，不会追加到文末。</p><div class="row"><button class="outlined" id="cancelRepair">暂不恢复</button><button class="primary" id="applyRepair">确认原位恢复</button></div>`;
+  dialog("核对原位恢复",preview);
+  $("cancelRepair").onclick=closeModal;
+  $("applyRepair").onclick=()=>{
+    if(version!==repairVersion){closeModal();toast("正文已有变化，请重新检查。",true);return;}
+    closeModal();replaceRange(c.text,c.at,c.at);
+    const appliedVersion=version;
+    dialog("已原位恢复",`<p>已插入 <mark>${esc(c.text)}</mark>，请继续检查手机预览和审稿结果。</p><p class="note">如这不是你要的版本，可在未继续编辑前撤销本次恢复。</p><button class="outlined" id="undoRepair">撤销本次恢复</button>`);
+    $("undoRepair").onclick=()=>{
+      if(version!==appliedVersion){toast("正文已有后续修改，未自动覆盖。",true);return;}
+      replaceRange("",c.at,c.at+c.text.length);closeModal();toast("已撤销原位恢复");
+    };
+  };
+}
 function replaceRange(text,from,to){
   const body=$("body");
   tab("write");

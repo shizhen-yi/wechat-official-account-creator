@@ -71,6 +71,9 @@ main{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(468px,1fr);gap:2
 h2{font-size:17px;line-height:1.5;font-weight:660}
 .note,small{color:var(--dim);font-size:13px;line-height:1.7;font-weight:400}
 .note{margin:6px 0 12px}
+.repair-diff{padding:10px 12px;border:1px solid #d6dfd8;background:#fbfcfa;border-radius:9px;line-height:1.7;overflow-wrap:anywhere}
+.repair-diff p{margin:4px 0}
+.repair-diff mark{background:#f7d89f;color:inherit;padding:1px 3px;border-radius:3px}
 #rules label,.field{display:block;margin:12px 0 6px;font-size:14px;font-weight:600}
 small{margin-left:8px;font-size:12px}
 #rules textarea,.box{border:1px solid #d6dfd8;background:#fbfcfa;border-radius:9px;padding:10px 12px;font-size:15px;line-height:1.6;min-height:76px}

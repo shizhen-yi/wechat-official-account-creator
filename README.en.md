@@ -15,7 +15,7 @@
 ## A one-minute tour
 
 1. Try the sample or click **新建** for a blank page. **导入文稿** imports UTF-8 text, Markdown, or a private Creator working copy. Use **插图** for inline images and **图片** for the cover.
-2. Select a sentence and choose **保留原话**. In **审稿要求**, add one phrase per line for exact quotes, details, and forbidden claims. Delete a required sentence to see what blocks export. Click **补到正文** to append it and edit its position.
+2. Select a sentence and choose **保留原话**. In **审稿要求**, add one phrase per line for exact quotes, details, and forbidden claims. Delete a required sentence to see what blocks export. Click **核对原位恢复** to review a unique in-place gap, compare the before/after text, and confirm the insertion. Ambiguous or repeated evidence stops without guessing or appending to the end; the confirmed repair can be undone immediately.
 3. Use **预览** on a small screen or the 360/390 px desktop simulator. Click **导出成品**, review privacy and rights, then check the box for this revision. Copy visible text with captions or download a script-free HTML file with embedded images. When clipboard access is blocked, select and copy the text manually. A source view offers a manual HTML save option.
 
 **Save before closing.** Nothing is auto-saved. **存副本** downloads a plaintext `.creator.json` file containing the rules and all selected images. Keep it private. Reopen it with **导入文稿**. The reader file omits rules and unused images. Only the user decides what to share.
@@ -24,6 +24,7 @@
 
 - Supports simple headings, bold text, quotes, lists, and Markdown images. A leading `# Title` or a small metadata header can supply a title. Ordinary links become text. HTML is escaped. File references never trigger disk or network access. Choose missing images explicitly.
 - Up to 40,000 body characters, 120 for the title, 60 for the byline. Each optional rule group accepts up to 24 lines and 2,000 characters. A quote must appear within one visible body block. Literal checks cannot establish factual accuracy, consent, or semantic equivalence.
+- A repair needs both ends of the original quote and one unambiguous gap within a prose block. Quotes must span 5 to 240 UTF-16 code units. Headings, images and lines with Markdown links are skipped. Repair complex or repetitive passages by hand.
 - Up to 10 static JPEG, PNG, or WebP images, 8 MiB and 24 MP per file, 10,000 pixels per side, 16 placements total. Selected images are re-encoded to JPEG with white backgrounds and a maximum long edge of 1,800 px. Keep originals.
 - There are no account operations or live delivery adapters. The preview approximates mobile reading. Actual client layout may vary.
 
