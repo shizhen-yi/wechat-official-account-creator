@@ -1,22 +1,6 @@
 {
   "schemaVersion": 1,
-  "accountLabel": "我的公众号",
-  "defaultAccount": "",
-  "defaultTheme": "modern",
-  "defaultColor": "orange",
-  "defaultAuthor": "",
-  "needOpenComment": 1,
-  "onlyFansCanComment": 0,
-  "requireQualityGate": true,
-  "requireRenderedPreview": true,
-  "baoyuWechatApiScript": "",
-  "baoyuRuntime": "auto",
-  "themeSource": "",
-  "themeInstallTarget": "",
-  "stateFile": ".wechat-publish/state.json",
-  "auditFile": ".wechat-publish/audit.jsonl",
-  "pollIntervalMs": 5000,
-  "timeoutMs": 600000,
-  "massReconcileDelayMs": 65000,
-  "draftScanLimit": 200
+  "mode": "offline-only",
+  "externalActions": [],
+  "defaultTerminalState": "preview"
 }

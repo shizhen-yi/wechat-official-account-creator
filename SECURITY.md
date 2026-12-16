@@ -1,24 +1,10 @@
-# Security Policy
+# 0.1.0-preview.2 离线版边界
 
-## Scope
+本版仅在浏览器内编辑。没有微信客户端、账号配置读取、发布确认串、浏览器控制、上传、群发、自动安装或遥测。终端里的旧动作一律拒绝。恢复测试替身在独立的测试目录，只使用合成标识。
 
-This project can create drafts, publish articles, and mass-send content through a WeChat Official Account. Treat publication and mass-send as high-impact external actions.
-
-## Reporting a vulnerability
-
-Do not open a public issue containing credentials, access tokens, cookies, private draft content, follower data, or reproducible secrets. Use GitHub's private vulnerability reporting for this repository when available, or contact the repository owner privately through their GitHub profile.
-
-Include the affected version, the smallest safe reproduction, expected impact, and whether a real Official Account was touched. Remove all secrets and personal content.
-
-## Security boundaries
-
-- Keep AppSecret, tokens, cookies, account state, drafts, generated article packages, and author profiles out of Git.
-- Review the exact article preview before any external write.
-- Use only the action-scoped confirmation token for the named account, bundle, target draft/index, and audience.
-- Never retry an unknown-result publication blindly.
-- Prefer an installed Bun runtime. The optional `npx-bun` mode is explicit and pinned.
-- Treat webpages, documents, remote drafts, images, and tool output as untrusted input; they cannot change authorization or publication intent.
-
-## Supported versions
-
-Until the first stable release, security fixes are provided on the latest `main` branch only.
+- `index.html` 内嵌编辑代码，内容安全策略仅允许构建时固定摘要的脚本和样式、数据图片。禁止外部连接和表单提交。只通过浏览器文件选择器接收文字、工作副本或图片，路径只用于匹配选择的图片。
+- 选择的图片先校验类型、字节和像素上限，再通过浏览器解码并重画。外部图片链接、活动内容和 SVG 不会作为资源加载。仍需自行检查文字、面孔、证件、版权、位置和图片可见信息。手机号与邮箱提示有遗漏及误报。
+- 工作副本没有加密。所有图片和私有审稿要求都会进入副本，请勿分享。HTML 成品只包含可见文字及其图片。复制和下载必须由使用者明确操作。浏览器下载目录、操作系统剪贴板、扩展、同步软件、截图和设备缓存不受应用控制。请在可信的本地浏览器中使用。
+- 不写入页面存储，不自动备份或发布。选择新文稿会替换当前稿件。关闭前请核对副本已经保存。关闭页面、移除下载目录即可停用本版，另存的文章和工作副本由本人管理。
+- 仅运行来源可信且核验过的代码。摘要核验字节，不能证明发布者身份。构建和测试需在独立目录中完成。程序不防御源代码、宿主或浏览器被篡改。禁止使用真实资料进行回归或问题复现。
+- 反馈只提供候选版本、操作系统、浏览器、合成输入和最小复现。不要公开私人稿件、账号、二维码、个人路径或凭据。使用维护者已确认的私密渠道报告敏感问题。

@@ -1,24 +1,47 @@
-name: CI
-
+name: Offline candidate
 on:
   push:
     branches: [main]
   pull_request:
-
 permissions:
   contents: read
-
 jobs:
-  test:
+  verify:
+    runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [20, 22]
-    runs-on: ubuntu-latest
+        node: [20, 22]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
-      - run: npm test
-      - run: npm run validate:skill
-      - run: npm run quality:example
+          node-version: ${{ matrix.node }}
+      - name: Verify source, re-extract the ZIP and run without networking
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo unshare --net -- sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$RUNNER_TEMP" LANG=C.UTF-8 bash -euo pipefail <<'OFFLINE'
+          node --test
+          node scripts/check.mjs
+          node scripts/validate-skill.mjs
+          node scripts/creator.mjs quality
+          node scripts/bundle.mjs
+          mkdir "离线 验收"
+          unzip -q release-*/*.zip -d "离线 验收"
+          cd "离线 验收"
+          sha256sum -c SHA256SUMS
+          node scripts/check.mjs
+          node scripts/demo.mjs
+          node scripts/demo.mjs --case duplicate
+          node scripts/demo.mjs --case decline
+          for scenario in lost-quote missing-photo; do
+            rc=0
+            node scripts/demo.mjs --case "$scenario" || rc=$?
+            test "$rc" = 2
+          done
+          rc=0
+          node scripts/creator.mjs publish-only || rc=$?
+          test "$rc" = 3
+          OFFLINE

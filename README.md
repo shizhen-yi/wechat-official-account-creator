@@ -1,270 +1,59 @@
-# WeChat Official Account Creator
+# 公众号 Creator
 
-[![CI](https://github.com/shizhen-yi/wechat-official-account-creator/actions/workflows/ci.yml/badge.svg)](https://github.com/shizhen-yi/wechat-official-account-creator/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[English](README.en.md) · **离线审稿工具** · [浏览器入口](index.html) · [原版静态演示](preview.html)
 
-**公众号 Creator** 是一个面向 Codex、Claude Code 等 Agent 的开源微信公众号创作与发布项目。把想法、参考链接、初稿或照片交给 Agent，它会主动补齐关键信息、保留你的观点、选择文风与排版、完成文章和配图、生成手机预览，接管公众号草稿箱，并在确认后自动发表或群发。
+**把一句不能改的原话留下来。** 在本机打开文字或 Markdown，核对原话、必留细节、禁写结论和配图。边修订边看手机稿，最后导出一份能单独阅读的 HTML。
 
-> Agent 是项目的使用界面。Node.js、配置文件和命令由 Agent 阅读、解释和执行，用户只需要用自然语言创作与确认。
+[下载项目 ZIP](https://github.com/shizhen-yi/wechat-official-account-creator/archive/refs/heads/main.zip)，解压后双击 **`index.html`**。也可以只带走这一个文件。无需安装、账号、模型或网络。GitHub 文件页只显示源码，请先下载再打开。
 
-## 一句话体验
+![桌面编辑器，左边写作与核对，右边为实时排版](docs/studio.png)
 
-把仓库地址交给 Agent，然后说：
+> **从旧版升级**　本版专注离线审稿，已停用微信草稿写入、发表、群发和自动安装。请解压到新目录，保留原工作区与配置。[旧版代码](https://github.com/shizhen-yi/wechat-official-account-creator/tree/851dfbc471e9ec1e64efb1b9750691327e56f7d4) · [变更及兼容说明](CHANGELOG.md)
 
-> 安装这个项目并接管我的公众号草稿箱。以后我给你想法、链接、初稿或照片，你先主动问清关键问题，保留我的观点，生成完整文章和手机预览，再放进草稿箱。
+## 第一次打开，试这三步
 
-后续可以直接说：
+1. **从自己的稿子开始。** 点“新建”选空白，粘贴正文并填写标题。也可用“导入文稿”选择 UTF-8 的 `.txt`、`.md`、`.markdown`。示例可直接改写，选择新建或导入会清除示例配图和要求。已有修改时会先确认。
+2. **留下不能丢的东西。** 选中正文点“保留原话”，或在“审稿要求”里逐行填写原句、关键词和不能出现的结论。点“插图”添加本地图片，在“图片”页设置封面。删掉一句原话，点击“补到正文”即可补到文末，随后可自行调整位置。
+3. **看完再带走。** 点审稿结果里的词定位到手机稿，确认图片、个人信息和观点。点“导出成品”并人工勾选本次确认，可复制文字或下载 HTML。每次重新打开导出窗口都需重新确认。
 
-- “我想写昨天带孩子去公园的经历，这些是照片。”
-- “根据这个链接写一篇，但不要替我改变观点。”
-- “今天没想好写什么，给我 5 个跨领域候选。”
-- “继续修改草稿箱里标题带‘公园’的那篇。”
-- “换成自然叙事文风，排版温暖一点。”
-- “可以，更新原草稿。”
-- “确认仅发表”或“确认发表并群发”。
+| 手机端编辑 | 手机端阅读 |
+| --- | --- |
+| ![移动端编辑页](docs/mobile.png) | ![移动端预览页](docs/read.png) |
 
-## 为什么它不只是提示词
+桌面可选 360、390 像素和三种主题。手机从底栏切换编辑、审稿、预览。颜色变化主要体现在署名、引用、小标题和强调文字。此为本地排版，不保证和微信客户端完全一致。
 
-项目把创造性工作和不可逆操作分开：
+## 两种文件，各有用途
 
-- Agent 负责选题、访谈、观点锁定、研究、写作、编辑和配图。
-- 质量门检查必须保留的原话、观点关键词、禁止结论、摘要、隐私和 AI 套话。
-- 发布控制器负责账号绑定、草稿索引、内容指纹、确认、幂等、状态恢复和审计。
-- 用户审阅的文章、图片、封面、作者、账号和排版共同生成 `bundleHash`；控制器再把执行动作、目标草稿和受众绑定为一次性语义明确的确认令牌。任何一项变化都会使旧确认失效。
+| 入口 | 带走的内容 | 适合谁 |
+| --- | --- | --- |
+| 导出成品 → 下载 HTML | 标题、署名、正文及使用的内嵌图片。无脚本、无审稿规则、无编辑器 | 读者，断网即可看 |
+| 存副本 → 下载工作副本 | 全部文字、要求、主题、图片（包括未使用的图）组成明文 `.creator.json` | 仅作者。下次用“导入文稿”继续编辑 |
 
-## P0 能力
+本工具不自动保存。关闭或刷新前，确认文件已在下载列表出现。工作副本含私人材料，请自行保管。复制文字会保留图注，不带图片。剪贴板受限时改为手动复制。如无法下载，可在确认后点“手动保存 HTML 源码”，将全部源码保存为 UTF-8 的 `article.html`。
 
-### 创作与质量
+## 支持范围与排错
 
-- 有题直接创作；没题生成恰好 5 个候选，不局限于 AI。
-- 接受想法、链接、初稿、照片和已有微信草稿。
-- 主动询问真正影响观点、证据、受众、隐私和结尾的问题。
-- 用 `brief.json` 锁定用户观点、必须保留的原话和禁止表达。
-- 文风与排版分别选择，也可以自由描述自定义风格。
-- 从用户选择的历史文章或草稿中学习作者风格，不静默读取整个账号。
-- 完成标题、摘要、正文、来源、封面、正文配图和手机预览。
-- 在进入草稿箱前运行确定性检查与 Agent 质量复核。
+- 支持一行一段、`# 标题`、`## 小标题`、`**加粗**`、`> 引用`、简单列表和 `![图注](images/图名.png)`。可识别简单头部字段 `title`、`author`、`coverImage`。网页标签作为文字，普通链接保留可见文字。表格、嵌套语法、脚注等完整 Markdown 特性未实现。
+- 只读取主动选择的文件。不会按路径访问文件或远端网址。图片标记缺图时点“补图”选择文件。远程地址、绝对路径和上级目录引用需改成本地图名。最多 10 张静态 PNG、JPEG、WebP，单图 ≤ 8 MiB，≤ 2400 万像素、单边 ≤ 10000 像素。插图和封面合计 ≤ 16 处。选图时本机重新编码为白底 JPEG，最长边 ≤ 1800 像素，透明度与画质会改变。请另存原图。
+- 正文上限 40000 字符，标题 120，署名 60。每组规则最多 24 行、2000 字符，全部可选。原话按单段可见正文逐字匹配，标题和图注不算。细节忽略空白。禁写检查覆盖标题、署名、正文和图注。改写、语义、图片隐私和事实仍需人工判断。
+- 拒绝异常文件时会保留原稿。删除已用正文图后会保留图片标记，可补图或删去标记。工作副本限 48 MiB，重新打开会再次编码图片。大型图片处理耗时取决于设备。
+- 浏览器需支持本地 JavaScript、Canvas 和文件选择。系统文件预览器可能限制脚本或下载，建议用浏览器打开。项目不含微信账号读取、发布、上传或群发功能，详见 [安全说明](SECURITY.md)。
 
-### 草稿箱接管
+## 开发与复验
 
-- 第一次连接公众号后复用账号别名、权限和非秘密身份指纹。
-- 不在项目状态中保存 AppSecret、access token 或浏览器 cookie。
-- 读取、搜索和获取已有草稿，按标题、作者或摘要快速匹配。
-- 继续编辑并原位更新已有草稿，不额外创建或自动删除草稿。
-- 新草稿和已有草稿都与本地文章版本建立可恢复映射。
+完整源码目录内可用 Node.js 20+。编辑器本身无需 Node。运行前无需安装依赖。
 
-### 自动发布
-
-- 完整文章默认进入草稿箱，不默认正式发表。
-- 支持“仅发表”和“发表并群发全部粉丝”两条互斥路径。
-- 提交后查询微信最终状态，不把“请求已受理”误报成成功。
-- 处理重复操作、超时、结果未知、管理员确认和群发幂等。
-- API 为主要确定性路径；需要管理员或扫码确认时复用当前已登录浏览器完成同一项操作。
-
-P0 不包含定时无人值守发布、自动删除草稿、托管模型 API、独立聊天界面或多用户 SaaS。
-
-## 安装要求
-
-- Node.js 20 或更高版本。
-- [Bun](https://bun.sh/)；或者由用户明确选择项目测试过的固定版本 `npx-bun` 回退。项目不会在 `auto` 模式下静默下载运行时。
-- Codex、Claude Code 或另一个能够读取 Skill 并运行本地命令的 Agent。
-- [`baoyu-post-to-wechat`](https://github.com/JimLiu/baoyu-skills/tree/main/skills/baoyu-post-to-wechat)，用于微信 Markdown 渲染、图片上传和新草稿创建。
-- 使用官方 API 时，公众号账号需要相应权限和安全的本机凭据；浏览器能力用于平台保护或同一操作的登录确认。
-
-## Agent 安装流程
-
-Agent 先检查目标位置：
-
-```bash
-node scripts/install-skill.mjs --agent codex --dry-run
-node scripts/install-skill.mjs --agent claude-code --dry-run
+```sh
+node --test
+node scripts/check.mjs
+node scripts/validate-skill.mjs
+node scripts/demo.mjs
+node scripts/bundle.mjs
 ```
 
-经用户授权后安装：
+- `studio/` 是浏览器源码。`node scripts/studio.mjs > rebuilt.html` 可重建单文件入口。`cmp index.html rebuilt.html` 可核对一致性。不要用个人稿件替换项目示例。
+- `node --test test/recovery.test.mjs` 仅测试内存里的身份、许可和恢复状态。`test-doubles/` 不进离线包，未实现任何线上动作。
+- 首轮原话示例与四个演练保留在 `preview.html`。`node scripts/demo.mjs` 仍只处理固定虚构故事，成功后生成新目录。可带 `--case missing-photo` 或 `--case lost-quote`，预期退出 2。`--case duplicate` 或 `--case decline` 为模拟演练，退出 0。
+- 打包命令创建独立的 `release-…`，按允许清单和摘要打包，清单内变更需重新审阅后更新 `scripts/snapshot.mjs`。精简包只运行 `node scripts/check.mjs`，不含开发测试或打包器。也可用 `shasum -a 256 -c SHA256SUMS` 检查包内文件。
 
-```bash
-node scripts/install-skill.mjs --agent codex
-node scripts/install-skill.mjs --agent claude-code
-```
-
-已存在同名 Skill 时安装器会停止，只有明确更新时才使用 `--force`。
-
-## 初始化公众号工作区
-
-先预览将创建的文件：
-
-```bash
-node scripts/bootstrap.mjs \
-  --project-root /path/to/content-project \
-  --account-label "我的公众号" \
-  --account main \
-  --author "作者名" \
-  --dry-run
-```
-
-获得写入授权后移除 `--dry-run`。脚本只创建：
-
-```text
-.wechat-creator/profile.json
-.wechat-publish/config.json
-```
-
-它不会写入密钥。推荐把凭据放在用户目录的 `~/.baoyu-skills/.env`，限制文件权限，并且不要粘贴到聊天、截图或 Git 仓库。
-
-## 第一次接管草稿箱
-
-`<skill-dir>` 是安装后的 Skill 目录。
-
-```bash
-node <skill-dir>/scripts/wechat-pipeline.mjs doctor \
-  --project-root /path/to/content-project
-
-node <skill-dir>/scripts/wechat-pipeline.mjs connect \
-  --project-root /path/to/content-project \
-  --account main
-```
-
-连接成功后，搜索和读取草稿：
-
-```bash
-node <skill-dir>/scripts/wechat-pipeline.mjs drafts \
-  --project-root /path/to/content-project \
-  --query "公园"
-
-node <skill-dir>/scripts/wechat-pipeline.mjs draft-get \
-  --project-root /path/to/content-project \
-  --media-id MATCHED_MEDIA_ID
-```
-
-用户不需要看到或输入 `media_id`，Agent 在后台匹配并解释结果。
-第一次显式连接的账号会成为默认账号；后续命令自动复用。连接其他账号不会改变默认值，除非显式使用 `connect --set-default`。
-
-## 内容质量门
-
-每篇文章目录包含文章、素材和观点简报：
-
-```text
-post-to-wechat/YYYY-MM-DD/slug/
-  article.md
-  brief.json
-  cover.png
-  images/
-```
-
-确定性检查：
-
-```bash
-node <skill-dir>/scripts/content-quality.mjs \
-  --file /path/to/article.md \
-  --brief /path/to/brief.json
-```
-
-检查通过后，Agent 还会复核观点忠实度、原创性、事实证据、手机阅读、图片隐私和完整交付包。示例见 [`examples/life-story`](examples/life-story/)。
-
-## 草稿与发布命令
-
-准备并渲染最终内容，同时为即将执行的动作生成内部确认令牌：
-
-```bash
-node <skill-dir>/scripts/wechat-pipeline.mjs prepare \
-  --project-root /path/to/content-project \
-  --file /path/to/article.md \
-  --render \
-  --intent draft
-```
-
-用户确认文章、账号、预览和动作后，Agent 在内部使用返回的 `confirmation.token`。令牌不能跨动作、账号、目标草稿或受众复用：
-
-```bash
-# 新建草稿
-node <skill-dir>/scripts/wechat-pipeline.mjs draft \
-  --project-root /path/to/content-project \
-  --file /path/to/article.md \
-  --confirm EXACT_ACTION_TOKEN
-
-# 原位更新已有草稿
-node <skill-dir>/scripts/wechat-pipeline.mjs prepare \
-  --project-root /path/to/content-project \
-  --file /path/to/article.md \
-  --render \
-  --intent draft-update \
-  --media-id MATCHED_MEDIA_ID \
-  --index 0
-
-node <skill-dir>/scripts/wechat-pipeline.mjs draft-update \
-  --project-root /path/to/content-project \
-  --file /path/to/article.md \
-  --media-id MATCHED_MEDIA_ID \
-  --index 0 \
-  --confirm EXACT_ACTION_TOKEN
-```
-
-草稿成功后只能选择一条发布路线：
-
-```bash
-# 仅公开发表，不通知粉丝
-node <skill-dir>/scripts/wechat-pipeline.mjs prepare \
-  --project-root /path/to/content-project \
-  --file /path/to/article.md \
-  --intent publish-only \
-  --media-id SAVED_DRAFT_MEDIA_ID
-
-node <skill-dir>/scripts/wechat-pipeline.mjs publish-only \
-  --project-root /path/to/content-project \
-  --file /path/to/article.md \
-  --confirm EXACT_ACTION_TOKEN
-
-# 用草稿直接发表并群发全部粉丝；不要先执行 publish-only
-node <skill-dir>/scripts/wechat-pipeline.mjs prepare \
-  --project-root /path/to/content-project \
-  --file /path/to/article.md \
-  --intent publish-and-mass \
-  --media-id SAVED_DRAFT_MEDIA_ID
-
-node <skill-dir>/scripts/wechat-pipeline.mjs publish-and-mass \
-  --project-root /path/to/content-project \
-  --file /path/to/article.md \
-  --confirm EXACT_ACTION_TOKEN
-```
-
-## 安全边界
-
-- 技术账号验证可以复用，正式发表和群发仍需内容级确认。
-- 内容、图片、封面、作者、账号、摘要、来源、评论设置或主题变化后必须重新准备。
-- 确认令牌同时绑定动作、账号、目标草稿、文章索引和受众；保存草稿的确认不能用于发表或群发。
-- 默认配置要求同一 `bundleHash` 已成功生成渲染预览；没有预览记录的草稿写入或发表会被控制器拒绝。
-- 正文图片必须本地化并纳入哈希；活动 HTML、`javascript:` URL、远程可变图片和不受支持的图片格式会在准备阶段被阻止。
-- 结果未知时先查询，不能盲目重试不可逆操作。
-- 群发使用草稿 `media_id` 直接走 `message/mass/sendall`，不得先走仅发表链路。
-- 不自动删除草稿，不通过更换账号、受众或模式绕过错误。
-- `.wechat-creator/`、`.wechat-publish/`、文章素材和凭据默认不进入仓库。
-
-## 开发与验证
-
-```bash
-npm test
-npm run validate:skill
-npm run quality:example
-npm run doctor
-```
-
-自动化测试只连接本机模拟微信服务，不创建真实草稿、发表或群发。
-
-## 项目结构
-
-```text
-config/                              脱敏配置样例
-examples/                            可公开的完整文章包
-scripts/                             Skill 安装、工作区初始化与校验
-skills/wechat-official-account-creator/
-  SKILL.md                           跨 Agent 工作流入口
-  agents/openai.yaml                 Codex 展示信息
-  references/                        内容质量、样式与发布契约
-  scripts/content-quality.mjs        确定性内容质量门
-  scripts/wechat-pipeline.mjs        草稿箱和发布状态机
-test/                                安装、质量、草稿与发布回归测试
-```
-
-## License
-
-MIT
+[变更记录](CHANGELOG.md) · [素材说明](ASSETS.md) · [MIT 许可](LICENSE)

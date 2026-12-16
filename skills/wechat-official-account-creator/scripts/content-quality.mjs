@@ -1,11 +1,5 @@
-#!/usr/bin/env node
-
-import { promises as fs } from "node:fs";
-import path from "node:path";
-import process from "node:process";
-import { pathToFileURL } from "node:url";
-
-import { parseFrontmatter } from "./wechat-pipeline.mjs";
+// Adapted from 851dfbc4 under MIT. The evaluator is pure. The CLI is limited to the pinned example.
+import {parseFrontmatter} from "../../../scripts/markdown.mjs";
 
 const GENERIC_PATTERNS = [
   { label: "空泛时代开场", pattern: /在这个.{0,12}时代/g },
@@ -25,6 +19,7 @@ function includesNormalized(text, expected) {
 
 export function evaluateContent({ markdown, brief }) {
   const { data: frontmatter, body } = parseFrontmatter(markdown);
+  const prose = body.split(/\r?\n/).filter(line => !/^\s*(?:#|!\[)/.test(line)).join("\n");
   const errors = [];
   const warnings = [];
   const checks = [];
@@ -42,12 +37,12 @@ export function evaluateContent({ markdown, brief }) {
   check("article.body", body.replace(/[#*_>\s-]/g, "").length >= 80, "正文内容过短，无法形成完整公众号文章");
 
   for (const phrase of brief?.mustKeepVerbatim || []) {
-    check(`mustKeep:${phrase}`, includesNormalized(body, phrase), `必须原样保留：${phrase}`);
+    check(`mustKeep:${phrase}`, prose.includes(phrase), `必须原样保留：${phrase}`);
   }
 
   const viewpointKeywords = brief?.viewpointKeywords || [];
   if (viewpointKeywords.length) {
-    const matched = viewpointKeywords.filter((keyword) => includesNormalized(body, keyword));
+    const matched = viewpointKeywords.filter((keyword) => includesNormalized(prose, keyword));
     check(
       "viewpoint.keywords",
       matched.length === viewpointKeywords.length,
@@ -56,7 +51,7 @@ export function evaluateContent({ markdown, brief }) {
   }
 
   for (const claim of brief?.forbiddenClaims || []) {
-    check(`forbidden:${claim}`, !includesNormalized(body, claim), `出现了用户禁止表达的内容：${claim}`);
+    check(`forbidden:${claim}`, !includesNormalized(markdown, claim), `出现了用户禁止表达的内容：${claim}`);
   }
 
   for (const pattern of GENERIC_PATTERNS) {
@@ -70,7 +65,11 @@ export function evaluateContent({ markdown, brief }) {
   if (!brief?.voiceStyle) warnings.push({ name: "style.voice", detail: "尚未选择或确认文风" });
   if (!brief?.layoutStyle) warnings.push({ name: "style.layout", detail: "尚未选择或确认排版样式" });
 
+  if ((brief?.privacyExclusions || []).some(term => term && includesNormalized(markdown, term))) {
+    check("privacy.literal", false, "命中隐私排除词，请人工核对");
+  }
   return {
+    humanReviewRequired: true,
     success: errors.length === 0,
     status: errors.length === 0 ? "passed" : "needs_revision",
     checks,
@@ -85,38 +84,15 @@ export function evaluateContent({ markdown, brief }) {
   };
 }
 
-function parseCli(argv) {
-  const args = {};
-  for (let index = 0; index < argv.length; index += 1) {
-    const key = argv[index];
-    if (!key.startsWith("--")) throw new Error(`Unexpected argument: ${key}`);
-    const value = argv[index + 1];
-    if (!value || value.startsWith("--")) throw new Error(`Missing value for ${key}`);
-    args[key.slice(2)] = value;
-    index += 1;
-  }
-  return args;
-}
-
-async function main() {
-  const args = parseCli(process.argv.slice(2));
-  if (!args.file || !args.brief) {
-    throw new Error("Usage: node content-quality.mjs --file ARTICLE.md --brief brief.json");
-  }
-  const articlePath = path.resolve(args.file);
-  const briefPath = path.resolve(args.brief);
-  const [markdown, briefText] = await Promise.all([
-    fs.readFile(articlePath, "utf8"),
-    fs.readFile(briefPath, "utf8"),
-  ]);
-  const result = evaluateContent({ markdown, brief: JSON.parse(briefText) });
-  process.stdout.write(`${JSON.stringify({ ...result, articlePath, briefPath }, null, 2)}\n`);
-  if (!result.success) process.exitCode = 2;
-}
-
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch((error) => {
-    process.stderr.write(`${JSON.stringify({ success: false, code: "QUALITY_CHECK_ERROR", message: error.message }, null, 2)}\n`);
-    process.exitCode = 1;
+import {isMain} from "../../../scripts/entry.mjs";
+if (isMain(import.meta.url)) {
+  const {cli,invalid}=await import("../../../scripts/guards.mjs");
+  await cli(async()=>{
+    const args=process.argv.slice(2);
+    const sample=["--file","examples/life-story/article.md","--brief","examples/life-story/brief.json"];
+    if (args.length && JSON.stringify(args)!==JSON.stringify(sample)) invalid();
+    const {loadExample}=await import("../../../scripts/files.mjs");
+    const files=await loadExample();
+    console.log(JSON.stringify(evaluateContent({markdown:files["article.md"].toString(),brief:JSON.parse(files["brief.json"])})));
   });
 }

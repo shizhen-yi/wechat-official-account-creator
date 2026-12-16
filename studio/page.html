@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{JS_HASH}}'; style-src 'sha256-{{CSS_HASH}}'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>公众号 Creator · 离线审稿</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<header>
+<div class="nav">
+<div class="brand"><i aria-hidden="true"></i>公众号 Creator</div>
+<button class="safe" id="safety" title="了解离线模式"><i data-icon="shield"></i>仅本机</button>
+<div class="actions">
+<button id="example"><i data-icon="book"></i>示例</button>
+<button id="new"><i data-icon="plus"></i>新建</button>
+<button class="outlined" id="import"><i data-icon="folder"></i>导入<span>文稿</span></button>
+<button class="primary" id="openExport"><i data-icon="out"></i>导出<span>成品</span></button>
+</div>
+</div>
+</header>
+<noscript>离线编辑需要启用 JavaScript，也可直接打开随包 preview.html 阅读静态演示。</noscript>
+
+<main>
+<div class="workspace" id="workspace">
+<section class="editor panel" aria-label="文稿工作区">
+<div class="tabs">
+<button data-tab="write" aria-pressed="true"><i data-icon="pen"></i>文稿</button>
+<button data-tab="rules" aria-pressed="false"><i data-icon="list"></i>审稿要求</button>
+<button data-tab="pics" aria-pressed="false"><i data-icon="image"></i>图片 <span id="imageCount"></span></button>
+<div class="grow"></div><button id="save" title="保存可继续编辑的本地副本"><i data-icon="save"></i>存副本</button>
+</div>
+
+<div id="write" class="page">
+<div id="intro" class="intro">
+<span id="welcome">这是可编辑的示例，试试修改正文。</span>
+<button id="start">换成我的文章<i data-icon="right"></i></button>
+</div>
+<label class="only" for="title">文章标题</label>
+<input class="title" id="title" placeholder="写一个标题" spellcheck="false" autocomplete="off">
+<div class="byline"><i data-icon="person"></i><input id="author" aria-label="署名" placeholder="署名（可选）" autocomplete="off" spellcheck="false"><span id="num"></span></div>
+<div class="toolbar">
+<button data-format="h" title="小标题" aria-label="小标题"><b>H₂</b></button>
+<button data-format="b" title="加粗" aria-label="加粗"><b>B</b></button>
+<button data-format="q" title="引用" aria-label="引用"><i data-icon="quote"></i></button>
+<button data-format="l" title="列表" aria-label="列表"><i data-icon="bullets"></i></button>
+<i class="divider"></i>
+<button id="addPicture"><i data-icon="image"></i>插图</button>
+<button id="keep"><i data-icon="pin"></i>保留原话</button>
+<div class="grow"></div>
+<button id="help" aria-label="排版帮助" title="排版帮助"><i data-icon="info"></i></button>
+</div>
+<textarea id="body" aria-label="正文" placeholder="粘贴或写下正文…&#10;&#10;用 ## 写小标题，选中一句话后点「保留原话」。&#10;点「插图」可在光标处放入本地图片。" spellcheck="false" autocomplete="off"></textarea>
+</div>
+
+<div id="rules" class="page padded" hidden>
+<h2>你希望留下什么？</h2>
+<p class="note">每行一条，全部可选。修改正文时会自动核对。</p>
+<label for="quote">原话 <small>正文须逐字保留，不含标题和图注</small></label>
+<textarea id="quote" placeholder="如　我想等他的石头过完河。" spellcheck="false" autocomplete="off"></textarea>
+<label for="details">必留细节 <small>核对关键词，忽略空白</small></label>
+<textarea id="details" placeholder="如　小火车&#10;帮我收票" spellcheck="false" autocomplete="off"></textarea>
+<label for="ban">禁写结论 <small>字面核对，改写与含义请自己判断</small></label>
+<textarea id="ban" placeholder="如　所有父母都应该放弃计划" spellcheck="false" autocomplete="off"></textarea>
+<button id="return" class="soft">返回修订<i data-icon="right"></i></button>
+</div>
+
+<div id="pics" class="page padded" hidden>
+<div class="row"><h2>本地图片</h2><div class="grow"></div><button class="soft" id="chooseCover">选择封面</button><button class="primary" id="chooseBody">插入正文</button></div>
+<p class="note">支持静态 PNG、JPEG、WebP，单张 ≤ 8 MiB，最多 10 张。仅在本机重新编码。未使用的图片不会进入成品。</p>
+<div id="missing"></div><div id="assets"></div>
+</div>
+</section>
+
+<section class="review panel" id="checks">
+<div class="row"><h2>审稿结果</h2><span class="state" id="status" role="status"></span><div class="grow"></div><button class="muted" id="revise">改要求<i data-icon="right"></i></button></div>
+<div id="results"></div>
+</section>
+</div>
+
+<section class="stage" id="stage" aria-label="手机预览">
+<div class="tools row"><h2>手机预览</h2><div class="sizes"><button data-size="360" aria-pressed="false">360</button><button data-size="390" aria-pressed="true">390</button></div>
+<div class="grow"></div>
+<div class="themes" aria-label="文章主题"><button data-style="pine" title="松绿" aria-label="松绿" aria-pressed="true"></button><button data-style="sun" title="暖橙" aria-label="暖橙" aria-pressed="false"></button><button data-style="ink" title="墨蓝" aria-label="墨蓝" aria-pressed="false"></button></div>
+<button id="expand" aria-label="放大阅读" title="放大阅读"><i data-icon="expand"></i></button>
+</div>
+<div id="phone"><article class="paper pine" id="preview" tabindex="0"></article></div>
+<div class="footnote">本地近似排版 · 实际展示以阅读客户端为准</div>
+</section>
+</main>
+
+<nav class="mobile"><button data-view="edit" aria-pressed="true"><i data-icon="pen"></i>编辑</button><button data-view="check"><i data-icon="list"></i>审稿<span id="badge"></span></button><button data-view="read"><i data-icon="phone"></i>预览</button></nav>
+<input type="file" id="manuscript" hidden accept=".md,.txt,.markdown,.json">
+<input type="file" id="picker" hidden multiple accept="image/jpeg,image/png,image/webp">
+<dialog id="modal" aria-labelledby="heading"><div class="modalhead row"><h2 id="heading"></h2><div class="grow"></div><button id="close" aria-label="关闭"><i data-icon="x"></i></button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>{{JS}}</script>
+</body></html>

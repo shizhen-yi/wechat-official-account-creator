@@ -11,3 +11,11 @@ scripts/configure-wechat-credentials.mjs
 .npmrc
 *.pem
 *.key
+
+/preview-*/
+/release-*/
+*.zip
+node_modules/
+
+*.creator.json
+阅读-*.html

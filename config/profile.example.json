@@ -1,51 +1,7 @@
 {
   "schemaVersion": 1,
-  "displayName": "示例作者",
-  "accountPositioning": "记录真实生活、个人观察与值得分享的方法",
-  "targetReaders": [
-    "对生活和成长有兴趣的普通读者"
-  ],
-  "topicInterests": [
-    "生活日常",
-    "个人成长",
-    "工作方法",
-    "科技与社会"
-  ],
-  "topicsToAvoid": [],
-  "voice": {
-    "defaultStyle": "natural-story",
-    "tone": [
-      "自然",
-      "真诚",
-      "有个人判断"
-    ],
-    "useFirstPerson": true,
-    "keepSpokenPhrases": true,
-    "avoid": [
-      "空泛升华",
-      "机械排比",
-      "营销套话",
-      "未经证实的事实"
-    ]
-  },
-  "contentDefaults": {
-    "candidateTopicCount": 5,
-    "articleLength": "medium",
-    "titleCandidateCount": 3,
-    "includeSourcesWhenResearched": true
-  },
-  "imageDefaults": {
-    "preferUserPhotos": true,
-    "generateCoverWhenAvailable": true,
-    "generatedImageStyle": "clean editorial",
-    "maxBodyImages": 4
-  },
-  "publishingDefaults": {
-    "layoutStyle": "warm",
-    "theme": "modern",
-    "color": "orange",
-    "openComments": true,
-    "fansOnlyComments": false,
-    "defaultTerminalState": "draft"
-  }
+  "displayName": "散步的人",
+  "voice": { "defaultStyle": "natural-story" },
+  "publishingDefaults": { "defaultTerminalState": "preview" },
+  "mode": "offline-only"
 }

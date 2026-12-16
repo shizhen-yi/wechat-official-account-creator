@@ -1,47 +1,39 @@
 {
   "name": "wechat-official-account-creator",
-  "version": "0.1.0",
-  "description": "Agent-native workflow for creating and safely publishing WeChat Official Account articles",
-  "keywords": [
-    "wechat",
-    "wechat-official-account",
-    "codex",
-    "claude-code",
-    "agent",
-    "publishing"
-  ],
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/shizhen-yi/wechat-official-account-creator.git"
-  },
-  "homepage": "https://github.com/shizhen-yi/wechat-official-account-creator#readme",
-  "bugs": {
-    "url": "https://github.com/shizhen-yi/wechat-official-account-creator/issues"
-  },
+  "version": "0.1.0-preview.2",
+  "description": "公众号 Creator · 纯本地文字与 Markdown 审稿、手机预览及离线 HTML 导出",
   "type": "module",
   "license": "MIT",
-  "bin": {
-    "wechat-oa-creator": "./skills/wechat-official-account-creator/scripts/wechat-pipeline.mjs"
-  },
-  "files": [
-    "config/",
-    "examples/",
-    "scripts/bootstrap.mjs",
-    "scripts/install-skill.mjs",
-    "scripts/validate-skill.mjs",
-    "skills/",
-    "README.md",
-    "SECURITY.md",
-    "LICENSE"
-  ],
-  "scripts": {
-    "test": "node --test",
-    "bootstrap": "node scripts/bootstrap.mjs",
-    "doctor": "node skills/wechat-official-account-creator/scripts/wechat-pipeline.mjs doctor",
-    "quality:example": "node skills/wechat-official-account-creator/scripts/content-quality.mjs --file examples/life-story/article.md --brief examples/life-story/brief.json",
-    "validate:skill": "node scripts/validate-skill.mjs"
-  },
+  "private": true,
   "engines": {
     "node": ">=20"
-  }
+  },
+  "bin": {
+    "wechat-oa-creator": "./scripts/creator.mjs"
+  },
+  "scripts": {
+    "demo": "node scripts/demo.mjs",
+    "doctor": "node scripts/creator.mjs doctor",
+    "test": "node --test",
+    "check": "node scripts/check.mjs",
+    "quality:example": "node scripts/creator.mjs quality",
+    "validate:skill": "node scripts/validate-skill.mjs",
+    "bundle": "node scripts/bundle.mjs"
+  },
+  "files": [
+    "index.html",
+    "README.en.md",
+    "studio/",
+    "docs/",
+    "scripts/",
+    "examples/life-story/",
+    "skills/",
+    "config/",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md",
+    "ASSETS.md",
+    "CHANGELOG.md",
+    "preview.html"
+  ]
 }

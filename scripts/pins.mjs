@@ -1,0 +1,7 @@
+export const pins = Object.freeze({
+  "article.md": "1f1a70e3756633dd5feb9649d4b3e43500c824f15ef400d63b6dc4ada3148c61",
+  "brief.json": "dd0a2be10997da24ac4844f04efd627b03e820032b7e2e4b3cbd5a62cff52b9f",
+  "cover.png": "47a392327ab42a68e65ad5d710027bcd9f9ed9215b44e8e86b8c2e6801ca71e4",
+  "notes.json": "52da4335ac2bd64842631ba35d85095d570acaca560b2df957fbb3b1258729aa",
+  "photo.png": "2220173350280b228dbd56349125a00d7855534f56381f01be02d14689761a19"
+});
