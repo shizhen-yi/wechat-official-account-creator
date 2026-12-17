@@ -1,5 +1,11 @@
 # WeChat Official Account Creator
 
+**[Check your own text →](https://shizhen-yi.github.io/shizhen-yi/creator/en.html)** · [Offline HTML · choose “Download raw file”](https://github.com/shizhen-yi/shizhen-yi/blob/main/docs/offline/quote-check.html) · [Read the counterexample](https://github.com/shizhen-yi/wechat-official-account-creator/blob/main/docs/quote-review.md)
+
+Does the sentence still say the same thing after an AI rewrite? Paste two versions to locate the first changed character. A separate check reports whether a required quotation appears in the draft. Check meaning and attribution yourself. The browser tool works with English and Chinese, runs locally, and makes no model calls. [View its source](https://github.com/shizhen-yi/shizhen-yi/tree/main/docs/creator).
+
+## Full editor in Chinese
+
 **[Watch the 16-second bilingual walkthrough](https://shizhen-yi.github.io/shizhen-yi/creator/demo.mp4)** · [Try the editable sample](https://shizhen-yi.github.io/shizhen-yi/creator/) · [简体中文](README.md) · [Editor source](index.html) · [Static walkthrough](preview.html)
 
 “I want to wait for **his** stone to cross the river.” In the fictional Chinese sample, delete 他的 (“his”) from this quote and select 导出 (Export). Restore the original words to continue. No login is needed.

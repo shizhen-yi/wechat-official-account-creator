@@ -1,7 +1,7 @@
 // Exact reviewed SHA-256 inputs for the offline ZIP, before trimming development tasks.
 export const snapshot=Object.freeze({
   "index.html": "de7b158fa054b78053e8c85a9965fb3adafeca4c54bbc41749bc349402859675",
-  "README.en.md": "463f0691914f6476e125c1f43cad2f16cf66466c6ccfbdec4e8ca0d14cc37272",
+  "README.en.md": "29177dde14f81952ba49631d9146997144292c5aeb757b87a3c56fcc8ca4d432",
   "docs/studio.png": "421007d407c11aa2c30ec8d965d56ea6fcb9cb3f594de2397bafea6cd20df937",
   "docs/mobile.png": "2e98395d57ce4347b05db013ec4fa184918e4b4103b08648761521aa75fff66f",
   "docs/read.png": "ed5f4c99a9fe302f5c49667385cbe3d4b5011bd5c71c483b66c06349d134056b",
@@ -10,7 +10,7 @@ export const snapshot=Object.freeze({
   "docs/lost-quote.png": "1a57b91a2e2cee33bd5e8c86b484e8fd8b13f9cf85e3e6c418c7e2066b3c1a62",
   "docs/duplicate.png": "c6e590a52d5d4f6acde41a884030486cbf2da3eb6aa2d00b45ff56e4b182deb3",
   "docs/decline.png": "43bf4ff22033e4aaaaa3e5e40b8e9023d081ef19a14b11f323b57126c50a324e",
-  "README.md": "8b3f609d691e295e9f042929314d05c891603518ef20232aedc3662f3d7a020c",
+  "README.md": "8b1229dce1041e4504ec69ef7dfc4d3d8f07744434ffcdbbc4c522a2643c3a04",
   "LICENSE": "fa8dc1259acf5b262da8948db10e00d87369382bafb49bdb080d0065c0566b97",
   "SECURITY.md": "572b86331952280495d601320c139688ed7ea92dce7587263e372eec000f3f40",
   "ASSETS.md": "2a7d6405c3234e8d69555e410c4df0cf6d0d831ed8f308eb8dc0559c864f30d1",

@@ -1,6 +1,10 @@
 # 公众号 Creator
 
+**[Check an edited quote in English →](https://shizhen-yi.github.io/shizhen-yi/creator/en.html)** · [English guide](README.en.md) · [A bilingual editing test](https://github.com/shizhen-yi/wechat-official-account-creator/blob/main/docs/quote-review.md)
+
 **[打开可编辑样稿 →](https://shizhen-yi.github.io/shizhen-yi/creator/)**　·　[下载离线 ZIP](https://github.com/shizhen-yi/wechat-official-account-creator/archive/refs/heads/main.zip)　·　[English](README.en.md)　·　[16 秒双语演示](https://shizhen-yi.github.io/shizhen-yi/creator/demo.mp4)
+
+[单独核对两版文字](https://shizhen-yi.github.io/shizhen-yi/creator/en.html)　英文界面支持中英文对照，定位首次改动。指定引语仍然存在，也要看上下文是否反转了原意。
 
 **改稿时，哪句话一个字也不能动？** 在虚构样稿《等一块石头过河》里，把“我想等他的石头过完河。”中的“他的”删掉，再点 **导出**。工具会指出缺失的原话。按原样恢复，再试一次。
 
