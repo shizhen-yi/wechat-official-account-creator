@@ -1,6 +1,7 @@
 export const packaged = Object.freeze([
   "index.html","README.en.md","docs/studio.png","docs/mobile.png","docs/read.png",
   "docs/review.png","docs/missing-photo.png","docs/lost-quote.png","docs/duplicate.png","docs/decline.png",
+  "docs/marketing-creator-en.png","docs/marketing-creator-zh.png",
   "README.md","LICENSE","SECURITY.md","ASSETS.md","CHANGELOG.md","package.json","preview.html",
   "scripts/allowed.mjs","scripts/entry.mjs","scripts/app.mjs","scripts/creator.mjs","scripts/demo.mjs","scripts/guards.mjs","scripts/files.mjs",
   "scripts/markdown.mjs","scripts/pins.mjs","scripts/review.mjs","scripts/render.mjs","scripts/styles.mjs","scripts/check.mjs",

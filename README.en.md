@@ -1,8 +1,14 @@
 # WeChat Official Account Creator
 
-**[Check your own text →](https://shizhen-yi.github.io/shizhen-yi/creator/en.html)** · [Offline HTML · choose “Download raw file”](https://github.com/shizhen-yi/shizhen-yi/blob/main/docs/offline/quote-check.html) · [Read the counterexample](https://github.com/shizhen-yi/wechat-official-account-creator/blob/main/docs/quote-review.md)
+**Delete “his” from a quote. Would the editor notice?**　[简体中文](README.md)
 
-Does the sentence still say the same thing after an AI rewrite? Paste two versions to locate the first changed character. A separate check reports whether a required quotation appears in the draft. Check meaning and attribution yourself. The browser tool works with English and Chinese, runs locally, and makes no model calls. [View its source](https://github.com/shizhen-yi/shizhen-yi/tree/main/docs/creator).
+The sample has one protected sentence. Choose **Remove “his”**, then **Compare texts**. Restore the word and compare again. The check catches missing text. A reviewer still has to judge the meaning in context.
+
+**[Try the quote check →](https://shizhen-yi.github.io/shizhen-yi/creator/en.html)**
+
+![A protected quote with the missing word highlighted and the local-review boundary](docs/marketing-creator-en.png)
+
+Paste your own two versions for a local comparison. The browser makes no model calls and never uploads the text. [Download the offline checker](https://github.com/shizhen-yi/shizhen-yi/blob/main/docs/offline/quote-check.html) · [Read the counterexample](docs/quote-review.md)
 
 ## Full editor in Chinese
 

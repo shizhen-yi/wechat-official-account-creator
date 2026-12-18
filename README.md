@@ -1,12 +1,14 @@
 # 公众号 Creator
 
-**[Check an edited quote in English →](https://shizhen-yi.github.io/shizhen-yi/creator/en.html)** · [English guide](README.en.md) · [A bilingual editing test](https://github.com/shizhen-yi/wechat-official-account-creator/blob/main/docs/quote-review.md)
+**只删两个字，这篇稿子还能导出吗？**　[English guide](README.en.md)
 
-**[打开可编辑样稿 →](https://shizhen-yi.github.io/shizhen-yi/creator/)**　·　[下载离线 ZIP](https://github.com/shizhen-yi/wechat-official-account-creator/archive/refs/heads/main.zip)　·　[English](README.en.md)　·　[16 秒双语演示](https://shizhen-yi.github.io/shizhen-yi/creator/demo.mp4)
+在《等一块石头过河》里，删掉“我想等他的石头过完河。”中的“他的”，再点 **导出**。看它标出了哪一句，恢复原话后再试一次。
 
-[单独核对两版文字](https://shizhen-yi.github.io/shizhen-yi/creator/en.html)　英文界面支持中英文对照，定位首次改动。指定引语仍然存在，也要看上下文是否反转了原意。
+**[用虚构样稿试一次 →](https://shizhen-yi.github.io/shizhen-yi/creator/)**
 
-**改稿时，哪句话一个字也不能动？** 在虚构样稿《等一块石头过河》里，把“我想等他的石头过完河。”中的“他的”删掉，再点 **导出**。工具会指出缺失的原话。按原样恢复，再试一次。
+![受保护的引语、缺失词提示和本地核对边界](docs/marketing-creator-zh.png)
+
+[下载离线 ZIP](https://github.com/shizhen-yi/wechat-official-account-creator/archive/refs/heads/main.zip) · [16 秒双语演示](https://shizhen-yi.github.io/shizhen-yi/creator/demo.mp4) · [英文对照工具](https://shizhen-yi.github.io/shizhen-yi/creator/en.html) · [双语审稿练习](docs/quote-review.md)
 
 你可以逐字核对指定原话、检查配图、预览手机稿，最后导出独立 HTML。它只匹配写下的要求，事实和语境仍由你判断。无需登录，不连接微信或 AI 服务。
 

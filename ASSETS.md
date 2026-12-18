@@ -12,4 +12,6 @@
 
 新增的 `index.html`、`studio/` 和手写线性图标来自本轮本地开发。README 截图 `docs/studio.png`、`mobile.png`、`read.png` 来自隔离浏览器中的合成故事。工作副本和用户导入的文章、图片始终由使用者管理，不纳入分发。
 
+`docs/marketing-creator-en.png` 与 `docs/marketing-creator-zh.png` 是本地固定文字和几何卡片的浏览器渲染图，只展示虚构引语、缺字提示和能力边界，不含用户稿件或第三方素材。
+
 图片字节摘要见 `scripts/pins.mjs`。这是制作来源记录，未声称独占权、第三方认证或平台授权。项目名称用于描述使用场景。

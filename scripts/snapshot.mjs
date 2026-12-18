@@ -1,7 +1,7 @@
 // Exact reviewed SHA-256 inputs for the offline ZIP, before trimming development tasks.
 export const snapshot=Object.freeze({
   "index.html": "de7b158fa054b78053e8c85a9965fb3adafeca4c54bbc41749bc349402859675",
-  "README.en.md": "29177dde14f81952ba49631d9146997144292c5aeb757b87a3c56fcc8ca4d432",
+  "README.en.md": "a3b8f7de0f850176a27d595df2bfab22b34033ee361009f11c1178533041fdee",
   "docs/studio.png": "421007d407c11aa2c30ec8d965d56ea6fcb9cb3f594de2397bafea6cd20df937",
   "docs/mobile.png": "2e98395d57ce4347b05db013ec4fa184918e4b4103b08648761521aa75fff66f",
   "docs/read.png": "ed5f4c99a9fe302f5c49667385cbe3d4b5011bd5c71c483b66c06349d134056b",
@@ -10,14 +10,14 @@ export const snapshot=Object.freeze({
   "docs/lost-quote.png": "1a57b91a2e2cee33bd5e8c86b484e8fd8b13f9cf85e3e6c418c7e2066b3c1a62",
   "docs/duplicate.png": "c6e590a52d5d4f6acde41a884030486cbf2da3eb6aa2d00b45ff56e4b182deb3",
   "docs/decline.png": "43bf4ff22033e4aaaaa3e5e40b8e9023d081ef19a14b11f323b57126c50a324e",
-  "README.md": "8b1229dce1041e4504ec69ef7dfc4d3d8f07744434ffcdbbc4c522a2643c3a04",
+  "README.md": "8d60f6d21081038be5523c5b79b25501038f598267d2089ef0326ff6f0ca992f",
   "LICENSE": "fa8dc1259acf5b262da8948db10e00d87369382bafb49bdb080d0065c0566b97",
   "SECURITY.md": "572b86331952280495d601320c139688ed7ea92dce7587263e372eec000f3f40",
-  "ASSETS.md": "2a7d6405c3234e8d69555e410c4df0cf6d0d831ed8f308eb8dc0559c864f30d1",
+  "ASSETS.md": "84fe9e36ca0590fa55ece14d3c622188fb56cb5357c5eb189c61e8acfbe0df3b",
   "CHANGELOG.md": "4119451bb1ac03f9d40465314dd051346bd2bd315959eaec2f060c23c167600f",
   "package.json": "d8dd43269e30e595327ff32b5b9c3ed5050f4601978cb1c4273895ef4b62524c",
   "preview.html": "6219901f9da472aa1530392d89cd383b55f590f07be8f0b08ca645b9165e8950",
-  "scripts/allowed.mjs": "b76e54f849d3cb6d419338b121ad5db55f2e3c58997eb5ecdf64cf45df81c304",
+  "scripts/allowed.mjs": "e428cbb88aa20dcfa43f64546ee415a7b9edff03b1e3d008998abb7fda4812ad",
   "scripts/entry.mjs": "3bb8814d67b0a9fba49427108ceeedcb4cc28ede8124581e27be8cc93d85c5c9",
   "scripts/app.mjs": "63a72b20a34a8509abff7d02219f1dc8ea76bc2685d0bad1b3f5ec698e5195f6",
   "scripts/creator.mjs": "b24ab1c1aed7df2b5a7583d18f160c303832d56da77ab4bc495a160cd71e6ea3",
@@ -35,5 +35,7 @@ export const snapshot=Object.freeze({
   "examples/life-story/brief.json": "dd0a2be10997da24ac4844f04efd627b03e820032b7e2e4b3cbd5a62cff52b9f",
   "examples/life-story/cover.png": "47a392327ab42a68e65ad5d710027bcd9f9ed9215b44e8e86b8c2e6801ca71e4",
   "examples/life-story/notes.json": "52da4335ac2bd64842631ba35d85095d570acaca560b2df957fbb3b1258729aa",
-  "examples/life-story/photo.png": "2220173350280b228dbd56349125a00d7855534f56381f01be02d14689761a19"
+  "examples/life-story/photo.png": "2220173350280b228dbd56349125a00d7855534f56381f01be02d14689761a19",
+  "docs/marketing-creator-en.png": "35db5680ea23332c86e9618b6b56c46b9dbd6b2cd1218e76e2977f43605eec00",
+  "docs/marketing-creator-zh.png": "95f087fb154318776395098e99e1779d95a18f62a4d37ee2b00554c643b2c32f",
 });
