@@ -39,9 +39,12 @@ export function evaluateContent({ markdown, brief }) {
   check("article.body", body.replace(/[#*_>\s-]/g, "").length >= 80, "正文内容过短，无法形成完整公众号文章");
 
   for (const phrase of brief?.mustKeepVerbatim || []) {
-    const {exact, partial} = inspectQuote(prose, phrase);
+    const {exact, partial, review} = inspectQuote(prose, phrase);
     const name = `mustKeep:${phrase}`;
     check(name, exact >= 0, partial >= 0 ? "请核对完整数字和正负号" : "必须原样保留："+phrase);
+    if (review >= 0) {
+      warnings.push({ name, code: "QUOTE_CONTEXT", detail: "字面匹配，请检查完整单词或前面的否定词" });
+    }
     if (exact >= 0 && partial >= 0) {
       warnings.push({ name, detail: "另有一处只匹配了数字的一部分，请确认引用位置" });
     }
@@ -78,7 +81,8 @@ export function evaluateContent({ markdown, brief }) {
   return {
     humanReviewRequired: true,
     success: errors.length === 0,
-    status: errors.length === 0 ? "passed" : "needs_revision",
+    status: errors.length ? "needs_revision" :
+      warnings.some(item => item.code === "QUOTE_CONTEXT") ? "needs_review" : "passed",
     checks,
     errors,
     warnings,

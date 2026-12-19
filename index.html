@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FH0nI6UUNhJ7K0+vdWKWsGSpNpQ51jZeVPVxX/6VmZA='; style-src 'sha256-Ug3dFVTxSFmdczfD7Ez2z/+OEoxL4HFdiosQhJ5cICg='; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ViuOeoam8mwK4YtLo0zYkPs8IYzMtNV5pA4c7eMnphY='; style-src 'sha256-Ug3dFVTxSFmdczfD7Ez2z/+OEoxL4HFdiosQhJ5cICg='; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>公众号 Creator · 离线审稿</title>
@@ -339,8 +339,10 @@ const SAMPLE={"title":"等一块石头过河","author":"散步的人","body":"�
 function inspectQuote(text, phrase) {
   const start = /^(?:\p{Sc})?\p{Nd}/u.test(phrase);
   const end = /\p{Nd}$/u.test(phrase);
-  let exact = -1, partial = -1;
-  if (!phrase) return {exact, partial};
+  const latinLeft = /^\p{Script=Latin}/u.test(phrase);
+  const latinRight = /[\p{Script=Latin}\p{M}]$/u.test(phrase);
+  let exact = -1, partial = -1, review = -1;
+  if (!phrase) return {exact, partial, review};
   for (let i = text.indexOf(phrase); i !== -1; i = text.indexOf(phrase, i + 1)) {
     const j = i + phrase.length;
     // Each slice covers two Unicode code points even with supplementary digits.
@@ -348,10 +350,23 @@ function inspectQuote(text, phrase) {
     const right = end && /^(?:\p{Nd}|[.,，．\u066b\u066c]\p{Nd})/u.test(text.slice(j, j + 4));
     if (left || right) {
       if (partial < 0) partial = i;
-    } else if (exact < 0) exact = i;
-    if ((!start && !end) || (exact >= 0 && partial >= 0)) break;
+      continue;
+    }
+    if (exact < 0) exact = i;
+    // A literal occurrence can still deserve a look. Inspect each occurrence
+    // until we have a witness for every possible warning. Bound the lookback
+    // and stay on the same line, as the editor checks one block at a time.
+    if (review < 0) {
+      const before = text.slice(Math.max(0, i - 48), i);
+      const joined = (latinLeft && /[\p{Script=Latin}\p{M}\p{Nd}_]$/u.test(before)) ||
+        (latinRight && /^[\p{Script=Latin}\p{M}\p{Nd}_]/u.test(text.slice(j, j + 2)));
+      const negated = /(?:^|[^\p{L}\p{M}\p{Nd}_])(?:no|not|never|without|cannot|[a-z]+n['’]t)[ \t\u00a0]+$/iu.test(before) ||
+        /(?:不|未|无|没|没有|并非|不是|不能|不会|禁止|不可|无法|别|勿)[ \t\u00a0]*$/u.test(before);
+      if (joined || negated) review = i;
+    }
+    if (review >= 0 && (partial >= 0 || (!start && !end))) break;
   }
-  return {exact, partial};
+  return {exact, partial, review};
 }
 
 // Shared with the standalone browser application. All resource access stays in the UI.
@@ -462,17 +477,20 @@ function audit(d){
       }
       let hit;
       if(field==="quote") {
-        let partial;
+        let partial, review;
         for(const entry of prose) {
           const result=inspectQuote(entry.b.text,term);
           if(result.exact>=0)hit??=entry;
           if(result.partial>=0)partial??=entry;
-          if(hit&&partial)break;
+          if(result.review>=0)review??=entry;
+          if(hit&&partial&&review)break;
         }
         if(partial&&!hit) {
           error("PARTIAL_NUMBER","body","「"+brief+"」只匹配了数字的一部分。请核对原文，补全数字、正负号或上下文。",partial.b);
           continue;
         }
+        if(review)warnings.push({code:"QUOTE_CONTEXT",field:"body",at:review.b,
+          message:"「"+brief+"」字面匹配，但可能截取了单词的一部分，或前面有否定词。请核对这段原文。"});
         if(partial)warnings.push({code:"MIXED_NUMBER",field:"body",at:partial.b,
           message:"找到原话「"+brief+"」。另有一处只匹配了数字的一部分，请确认引用位置。"});
       } else hit=visible.find(({b})=>compact(b.text).includes(compact(term)));
@@ -792,14 +810,16 @@ function paint(){
   $("preview").innerHTML=article(doc,a,true)+(!doc.body?'<div class="empty">写下正文后，在这里查看排版</div>':"");
   $("preview").scrollTop=pos;
   all("[data-style]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.style===doc.theme));
-  $("status").className="state"+(a.ok?"":" bad");
-  $("status").innerHTML=icon(a.ok?"ok":"warning")+(a.ok?"规则通过":a.issues.length+" 项待修订");
-  $("badge").textContent=a.ok?"✓":a.issues.length;
+  const review=a.warnings.some(x=>x.code==="QUOTE_CONTEXT");
+  $("status").className="state"+(a.ok&&!review?"":" bad");
+  $("status").innerHTML=icon(a.ok&&!review?"ok":"warning")+
+    (!a.ok?a.issues.length+" 项待修订":review?"原话待核对":"规则通过");
+  $("badge").textContent=!a.ok?a.issues.length:review?"!":"✓";
   const issue=(x,index)=>{
     const missing=x.code==="MISSING_IMAGE";
     const edit=x.code==="MISSING_TERM";
     const put=edit&&x.field==="quote"?btn("核对原位恢复",`data-append="${index}"`):edit?btn("将细节补到文末",`data-detail="${index}"`):missing?btn("补图",`data-fix="${index}"`):"";
-    return `<div class="cell ${x.code==="PRIVATE"||x.code==="TEXT_ONLY"||x.code==="MIXED_NUMBER"?"warn":"err"}">${icon("warning")}<span class="grow">${esc(x.message)}</span>${put}${btn(x.field==="cover"?"改封面":edit?"改要求":"定位",`data-go="${index}"`)}</div>`;
+    return `<div class="cell ${x.code==="PRIVATE"||x.code==="TEXT_ONLY"||x.code==="MIXED_NUMBER"||x.code==="QUOTE_CONTEXT"?"warn":"err"}">${icon("warning")}<span class="grow">${esc(x.message)}</span>${put}${btn(x.field==="cover"?"改封面":edit?"改要求":"定位",`data-go="${index}"`)}</div>`;
   };
   const matches=a.matches.map((m,i)=>btn(esc(m.term.length>32?m.term.slice(0,32)+"…":m.term)+' ↗',`data-match="${i}"`,"goto"));
   const row=(name,value)=>`<div class="cell">${icon("ok")}<b>${name}</b><div class="grow">${value}</div></div>`;

@@ -107,17 +107,20 @@ export function audit(d){
       }
       let hit;
       if(field==="quote") {
-        let partial;
+        let partial, review;
         for(const entry of prose) {
           const result=inspectQuote(entry.b.text,term);
           if(result.exact>=0)hit??=entry;
           if(result.partial>=0)partial??=entry;
-          if(hit&&partial)break;
+          if(result.review>=0)review??=entry;
+          if(hit&&partial&&review)break;
         }
         if(partial&&!hit) {
           error("PARTIAL_NUMBER","body","「"+brief+"」只匹配了数字的一部分。请核对原文，补全数字、正负号或上下文。",partial.b);
           continue;
         }
+        if(review)warnings.push({code:"QUOTE_CONTEXT",field:"body",at:review.b,
+          message:"「"+brief+"」字面匹配，但可能截取了单词的一部分，或前面有否定词。请核对这段原文。"});
         if(partial)warnings.push({code:"MIXED_NUMBER",field:"body",at:partial.b,
           message:"找到原话「"+brief+"」。另有一处只匹配了数字的一部分，请确认引用位置。"});
       } else hit=visible.find(({b})=>compact(b.text).includes(compact(term)));

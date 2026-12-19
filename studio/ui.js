@@ -96,14 +96,16 @@ function paint(){
   $("preview").innerHTML=article(doc,a,true)+(!doc.body?'<div class="empty">写下正文后，在这里查看排版</div>':"");
   $("preview").scrollTop=pos;
   all("[data-style]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.style===doc.theme));
-  $("status").className="state"+(a.ok?"":" bad");
-  $("status").innerHTML=icon(a.ok?"ok":"warning")+(a.ok?"规则通过":a.issues.length+" 项待修订");
-  $("badge").textContent=a.ok?"✓":a.issues.length;
+  const review=a.warnings.some(x=>x.code==="QUOTE_CONTEXT");
+  $("status").className="state"+(a.ok&&!review?"":" bad");
+  $("status").innerHTML=icon(a.ok&&!review?"ok":"warning")+
+    (!a.ok?a.issues.length+" 项待修订":review?"原话待核对":"规则通过");
+  $("badge").textContent=!a.ok?a.issues.length:review?"!":"✓";
   const issue=(x,index)=>{
     const missing=x.code==="MISSING_IMAGE";
     const edit=x.code==="MISSING_TERM";
     const put=edit&&x.field==="quote"?btn("核对原位恢复",`data-append="${index}"`):edit?btn("将细节补到文末",`data-detail="${index}"`):missing?btn("补图",`data-fix="${index}"`):"";
-    return `<div class="cell ${x.code==="PRIVATE"||x.code==="TEXT_ONLY"||x.code==="MIXED_NUMBER"?"warn":"err"}">${icon("warning")}<span class="grow">${esc(x.message)}</span>${put}${btn(x.field==="cover"?"改封面":edit?"改要求":"定位",`data-go="${index}"`)}</div>`;
+    return `<div class="cell ${x.code==="PRIVATE"||x.code==="TEXT_ONLY"||x.code==="MIXED_NUMBER"||x.code==="QUOTE_CONTEXT"?"warn":"err"}">${icon("warning")}<span class="grow">${esc(x.message)}</span>${put}${btn(x.field==="cover"?"改封面":edit?"改要求":"定位",`data-go="${index}"`)}</div>`;
   };
   const matches=a.matches.map((m,i)=>btn(esc(m.term.length>32?m.term.slice(0,32)+"…":m.term)+' ↗',`data-match="${i}"`,"goto"));
   const row=(name,value)=>`<div class="cell">${icon("ok")}<b>${name}</b><div class="grow">${value}</div></div>`;

@@ -16,6 +16,8 @@ Paste your own two versions for a local comparison. The browser makes no model c
 
 “I want to wait for **his** stone to cross the river.” In the fictional Chinese sample, delete 他的 (“his”) from this quote and select 导出 (Export). Restore the original words to continue. No login is needed.
 
+Require `safe` and try `unsafe` or `not safe`. The full editor flags the paragraph for review. Use **定位** to read it in context. This local check looks for Latin word fragments and a short list of English and Chinese negatives directly before a quote. It can miss a reversal or flag a harmless phrase. You decide whether to export. The evaluator reports `needs_review` with a `QUOTE_CONTEXT` warning when the literal checks still pass (`success: true`).
+
 Try a number in the full editor. Require `5 dollars` in a draft that says `−5 dollars` or `15 dollars`. Export stops until you review the full amount. If another sentence contains `5 dollars` on its own, the editor flags the ambiguity and allows export. It never rewrites the amount.
 
 **Keep the sentence that matters.** Review a local draft against the author's exact words, required details, and unwanted claims. Edit with a live phone preview, then export a standalone HTML article.
