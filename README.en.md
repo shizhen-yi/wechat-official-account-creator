@@ -28,6 +28,9 @@ Paste your own two versions for a local comparison. The browser makes no model c
 
 1. Try the sample or click **新建** for a blank page. **导入文稿** imports UTF-8 text, Markdown, or a private Creator working copy. Use **插图** for inline images and **图片** for the cover.
 2. Select a sentence and choose **保留原话**. In **审稿要求**, add one phrase per line for exact quotes, details, and forbidden claims. Delete a required sentence to see what blocks export. Click **核对原位恢复** to review a unique in-place gap, compare the before/after text, and confirm the insertion. Ambiguous or repeated evidence stops without guessing or appending to the end; the confirmed repair can be undone immediately.
+
+   **Try an English quote in the full editor.** Protect `The light returns before dawn.` and change the draft to `The light returns dawn.`. Choose **核对原位恢复** to compare the two sentences. Confirm to insert `before ` or cancel to leave the draft untouched. If the same gap appears twice, review it by hand.
+
 3. Use **预览** on a small screen or the 360/390 px desktop simulator. Click **导出成品**, review privacy and rights, then check the box for this revision. Copy visible text with captions or download a script-free HTML file with embedded images. When clipboard access is blocked, select and copy the text manually. A source view offers a manual HTML save option.
 
 **Save before closing.** Nothing is auto-saved. **存副本** downloads a plaintext `.creator.json` file containing the rules and all selected images. Keep it private. Reopen it with **导入文稿**. The reader file omits rules and unused images. Only the user decides what to share.

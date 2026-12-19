@@ -73,6 +73,38 @@ test("privacy hint supplies offsets without propagating the value to status text
   assert.ok(!w.message.includes("@"));
   assert.throws(()=>finished(d,false));
 });
+test("protected English quotes can lose a word near either edge",()=>{
+  for(const [draft,term] of [
+    ["The light returns dawn.","The light returns before dawn."],
+    ["Quiet  river flows.","Quiet ancient river flows."],
+    ["Quiet river flows.","Quiet ancient river flows."],
+    ["The bridge shines.","The ancient bridge shines."],
+    ["The lantern keeps the signal visible.","The lantern keeps the quiet signal visible."]
+  ]){
+    const prefix="🌇 题记\n\n“",suffix="”\n另起一段。";
+    const body=prefix+draft+suffix;
+    const hits=insertionCandidates(body,term);
+    assert.equal(hits.length,1,term);
+    const [{at,text,before}]=hits;
+    assert.equal(before,draft);
+    assert.equal(body.slice(0,at)+text+body.slice(at),prefix+term+suffix);
+    assert.deepEqual(insertionCandidates(body+" "+draft,term),[]);
+    assert.deepEqual(insertionCandidates(body+"\n"+term,term),[]);
+  }
+});
+
+test("a word gap still needs unique, exact evidence in unlinked prose",()=>{
+  const term="Quiet ancient river flows.",draft="Quiet river flows.";
+  for(const body of ["## "+draft,"!["+draft+"](img.png)","["+draft+"](url)",
+    "Quiet broad river flows.","Quiet river.","Quite river flows.","Un"+draft,
+    draft+"\n\nQuiet  river flows.",draft+"\u0301"]){
+    assert.deepEqual(insertionCandidates(body,term),[],body);
+  }
+  assert.deepEqual(insertionCandidates("The river carries silver  .","The river carries silver reflections."),[]);
+  assert.deepEqual(insertionCandidates("The very bright lantern glows.","The very very bright lantern glows."),[]);
+  assert.deepEqual(insertionCandidates("Spring returns.","Spring Spring returns."),[]);
+});
+
 test("missing local assets point to exact source ranges, repair re-enables export",()=>{
   const d={...doc(),body:"图片\n![河面](./pics/a.png)"};
   const a=audit(d),x=a.issues[0];

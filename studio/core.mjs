@@ -130,6 +130,26 @@ export function audit(d){
   return {parts,issues,warnings,matches,counts,refs,used,ok:!issues.length};
 }
 
+// An intact word on either side can be shorter than the character anchors.
+// Index the exact drafts made by removing one word, with or without a space.
+// With one space left, inserting " word" and "word " is the same edit.
+function missingWords(term){
+  const drafts=new Map();
+  for(const match of term.matchAll(/ ([A-Za-z]+)(?= )/g)){
+    const offset=match.index+1,word=match[1];
+    const left=term.slice(0,offset-1).match(/[A-Za-z0-9]+$/)?.[0];
+    const right=term.slice(offset+word.length+1).match(/^[A-Za-z0-9]+/)?.[0];
+    if(!left||!right)continue;
+    for(const text of [word,word+" "]){
+      const before=term.slice(0,offset)+term.slice(offset+text.length);
+      // Two identical adjacent words have no unique deletion history.
+      const ambiguous=word===left||word===right||drafts.has(before);
+      drafts.set(before,ambiguous?null:{offset,text});
+    }
+  }
+  return drafts;
+}
+
 // Find a single, exact place where a required phrase appears to have had a
 // contiguous span removed. Never guess when the same evidence has two homes.
 export function insertionCandidates(body,term){
@@ -140,7 +160,7 @@ export function insertionCandidates(body,term){
   if(!globalThis.Intl?.Segmenter)return [];
   const segmenter=new Intl.Segmenter(undefined,{granularity:"grapheme"});
   const boundaries=s=>new Set([...segmenter.segment(s)].map(part=>part.index).concat(s.length));
-  const cuts=boundaries(term);
+  const cuts=boundaries(term),words=missingWords(term);
   const edge=Math.max(2,Math.min(8,Math.floor(term.length/3)));
   const left=term.slice(0,edge),right=term.slice(-edge);
   let only=null,budget=256;
@@ -150,6 +170,17 @@ export function insertionCandidates(body,term){
     // Exclude Markdown destinations, including invisible link text.
     const text=block.raw;
     if(text.includes("]("))continue;
+    for(const [before,edit] of words){
+      const start=text.indexOf(before);
+      if(start===-1)continue;
+      if(!edit||only||text.indexOf(before,start+1)!==-1)return [];
+      const end=start+before.length,pos=start+edit.offset;
+      const valid=boundaries(text);
+      if(!valid.has(start)||!valid.has(pos)||!valid.has(end))return [];
+      if((/[A-Za-z0-9]$/.test(text.slice(0,start))&&/^[A-Za-z0-9]/.test(term))||
+         (/[A-Za-z0-9]$/.test(term)&&/^[A-Za-z0-9]/.test(text.slice(end))))return [];
+      only={at:block.start+pos,text:edit.text,before,term};
+    }
     for(let start=text.indexOf(left);start!==-1;start=text.indexOf(left,start+1)){
       if(--budget<0)return [];
       const first=start+edge,limit=Math.min(text.length,start+term.length-1);
@@ -157,6 +188,7 @@ export function insertionCandidates(body,term){
       for(let tail=window.indexOf(right);tail!==-1;tail=window.indexOf(right,tail+1)){
         if(--budget<0)return [];
         const before=text.slice(start,first+tail+edge);
+        if(words.has(before))continue; // Already checked both choices of separator.
         const gap=term.length-before.length;
         for(let i=edge;i<=edge+tail;i++){
           if(!cuts.has(i)||!cuts.has(i+gap))continue;
