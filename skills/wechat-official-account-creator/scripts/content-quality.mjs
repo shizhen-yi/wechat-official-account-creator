@@ -1,6 +1,8 @@
 // Adapted from 851dfbc4 under MIT. The evaluator is pure. The CLI is limited to the pinned example.
 import {parseFrontmatter} from "../../../scripts/markdown.mjs";
 
+import {inspectQuote} from "../../../scripts/quote.mjs";
+
 const GENERIC_PATTERNS = [
   { label: "空泛时代开场", pattern: /在这个.{0,12}时代/g },
   { label: "模板化总结", pattern: /总而言之|综上所述/g },
@@ -37,7 +39,12 @@ export function evaluateContent({ markdown, brief }) {
   check("article.body", body.replace(/[#*_>\s-]/g, "").length >= 80, "正文内容过短，无法形成完整公众号文章");
 
   for (const phrase of brief?.mustKeepVerbatim || []) {
-    check(`mustKeep:${phrase}`, prose.includes(phrase), `必须原样保留：${phrase}`);
+    const {exact, partial} = inspectQuote(prose, phrase);
+    const name = `mustKeep:${phrase}`;
+    check(name, exact >= 0, partial >= 0 ? "请核对完整数字和正负号" : "必须原样保留："+phrase);
+    if (exact >= 0 && partial >= 0) {
+      warnings.push({ name, detail: "另有一处只匹配了数字的一部分，请确认引用位置" });
+    }
   }
 
   const viewpointKeywords = brief?.viewpointKeywords || [];

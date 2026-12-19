@@ -1,10 +1,12 @@
 # 公众号 Creator
 
-**只删两个字，这篇稿子还能导出吗？**　[English guide](README.en.md)
+**只删两个字，这篇稿子还能导出吗？**　[Try the English quote checker](https://shizhen-yi.github.io/shizhen-yi/creator/en.html) · [English guide](README.en.md)
 
 在《等一块石头过河》里，删掉“我想等他的石头过完河。”中的“他的”，再点 **导出**。看它标出了哪一句，恢复原话后再试一次。
 
 **[用虚构样稿试一次 →](https://shizhen-yi.github.io/shizhen-yi/creator/)**
+
+**试试带负号的数字。** 把必留原话设为 `5 元`，正文只写 `余额为 −5 元`。编辑器会拦下导出，请核对原文。如果另一句也单独写了 `5 元`，编辑器会提示确认位置，允许导出。工具不会改写金额。
 
 ![受保护的引语、缺失词提示和本地核对边界](docs/marketing-creator-zh.png)
 

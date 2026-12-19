@@ -103,7 +103,7 @@ function paint(){
     const missing=x.code==="MISSING_IMAGE";
     const edit=x.code==="MISSING_TERM";
     const put=edit&&x.field==="quote"?btn("核对原位恢复",`data-append="${index}"`):edit?btn("将细节补到文末",`data-detail="${index}"`):missing?btn("补图",`data-fix="${index}"`):"";
-    return `<div class="cell ${x.code==="PRIVATE"||x.code==="TEXT_ONLY"?"warn":"err"}">${icon("warning")}<span class="grow">${esc(x.message)}</span>${put}${btn(x.field==="cover"?"改封面":edit?"改要求":"定位",`data-go="${index}"`)}</div>`;
+    return `<div class="cell ${x.code==="PRIVATE"||x.code==="TEXT_ONLY"||x.code==="MIXED_NUMBER"?"warn":"err"}">${icon("warning")}<span class="grow">${esc(x.message)}</span>${put}${btn(x.field==="cover"?"改封面":edit?"改要求":"定位",`data-go="${index}"`)}</div>`;
   };
   const matches=a.matches.map((m,i)=>btn(esc(m.term.length>32?m.term.slice(0,32)+"…":m.term)+' ↗',`data-match="${i}"`,"goto"));
   const row=(name,value)=>`<div class="cell">${icon("ok")}<b>${name}</b><div class="grow">${value}</div></div>`;

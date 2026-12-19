@@ -1,3 +1,4 @@
+import {inspectQuote} from "../scripts/quote.mjs";
 // Shared with the standalone browser application. All resource access stays in the UI.
 export const THEMES = Object.freeze({pine:"#17604c",sun:"#9e522b",ink:"#35485b"});
 export const MAX_TEXT=40000, MAX_IMAGES=10, MAX_IMAGE_BYTES=8*1024*1024;
@@ -104,7 +105,22 @@ export function audit(d){
         else if(parts.map(b=>compact(b.text)).join("").includes(needle))error("BANNED","body","段落间出现禁写内容「"+brief+"」",null,term);
         continue;
       }
-      const hit=(field==="quote"?prose:visible).find(({b})=>field==="quote"?b.text.includes(term):compact(b.text).includes(compact(term)));
+      let hit;
+      if(field==="quote") {
+        let partial;
+        for(const entry of prose) {
+          const result=inspectQuote(entry.b.text,term);
+          if(result.exact>=0)hit??=entry;
+          if(result.partial>=0)partial??=entry;
+          if(hit&&partial)break;
+        }
+        if(partial&&!hit) {
+          error("PARTIAL_NUMBER","body","「"+brief+"」只匹配了数字的一部分。请核对原文，补全数字、正负号或上下文。",partial.b);
+          continue;
+        }
+        if(partial)warnings.push({code:"MIXED_NUMBER",field:"body",at:partial.b,
+          message:"找到原话「"+brief+"」。另有一处只匹配了数字的一部分，请确认引用位置。"});
+      } else hit=visible.find(({b})=>compact(b.text).includes(compact(term)));
       if(!hit)error("MISSING_TERM",field,(field==="quote"?"原话缺失":"缺少细节")+"「"+brief+"」",null,term);
       else matches.push({field,term,index:hit.i,block:hit.b});
     }
